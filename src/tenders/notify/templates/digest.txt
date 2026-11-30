@@ -1,0 +1,10 @@
+Подборка «{{ profile.name }}» на {{ now.strftime("%d.%m.%Y") }}
+
+{% for item in items %}
+{{ item.score.score }}/100 · {{ item.tender.title }}
+  НМЦК {{ item.tender.nmck | money }}, подача до {{ item.tender.deadline_at.strftime("%d.%m") }}
+  {{ base_url }}/tenders/{{ item.tender.id }}?profile={{ profile.id }}
+
+{% endfor %}
+Вся подборка: {{ base_url }}/profiles/{{ profile.id }}
+Отписаться: {{ unsubscribe_url }}

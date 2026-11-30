@@ -1,0 +1,29 @@
+tender,profile,label,comment
+SYN-44-0001,infosec,fit,аудит ИБ и пентест; лицензия ФСТЭК есть
+SYN-44-0002,infosec,fit,аттестация ОИ; лицензия ФСТЭК есть
+SYN-44-0003,infosec,not_fit,нужна лицензия ФСБ на СКЗИ
+SYN-223-0004,infosec,fit,SOC подходит с оговорками: 24/7 и без аванса
+SYN-44-0005,infosec,not_fit,видеонаблюдение — не наша ИБ
+SYN-44-0006,infosec,not_fit,НМЦК ниже порога профиля
+SYN-44-0007,infosec,not_fit,не успеваем подать заявку
+SYN-44-0008,infosec,not_fit,обеспечение контракта 30%
+SYN-44-0012,infosec,not_fit,офисные лицензии — не ИБ
+SYN-44-0025,infosec,fit,ТЗИ и аттестация ГИС; ОКПД2 у заказчика нетипичный
+SYN-44-0009,it-dev,fit,мобильное приложение в Москве
+SYN-44-0010,it-dev,fit,сопровождение ИС в Московской области
+SYN-223-0011,it-dev,not_fit,регион вне профиля
+SYN-44-0012,it-dev,not_fit,перепродажа лицензий
+SYN-44-0013,it-dev,not_fit,нужен допуск к гостайне
+SYN-44-0001,it-dev,not_fit,это ИБ
+SYN-44-0014,cleaning,fit,уборка поликлиники
+SYN-44-0015,cleaning,fit,уборка школы
+SYN-44-0016,cleaning,not_fit,вывоз снега
+SYN-223-0017,cleaning,not_fit,Санкт-Петербург вне профиля
+SYN-44-0018,cleaning,not_fit,НМЦК выше профиля
+SYN-44-0019,events-video,fit,видеоролики
+SYN-44-0020,events-video,fit,форум и трансляция
+SYN-44-0021,events-video,not_fit,обеспечение контракта 30%
+SYN-44-0005,events-video,not_fit,видеонаблюдение
+SYN-44-0022,cleaning,not_fit,стройка
+SYN-44-0023,it-dev,not_fit,лекарства
+SYN-44-0024,events-video,not_fit,мебель

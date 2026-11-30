@@ -1,0 +1,19 @@
+# Synthetic demo profile: video production and events agency
+name: "ООО «Кадр» (демо)"
+niche: "Видеопродакшн и мероприятия"
+description: "Видеоролики, фото- и видеосъёмка, организация форумов и онлайн-трансляции."
+okpd2: ["59.11", "82.30", "90.02"]
+keywords: ["видеосъемк", "видеоролик", "мероприяти", "фотосъемк", "трансляци", "форум"]
+stop_words: ["видеонаблюдени"]
+regions: []
+nmck_min: 50000
+nmck_max: 3000000
+min_days_to_deadline: 3
+capabilities:
+  - "съёмочная группа и оборудование 4K"
+  - "организация мероприятий до 1000 участников"
+  - "онлайн-трансляции"
+constraints:
+  max_bid_security_percent: 5
+  max_contract_security_percent: 10
+score_threshold: 70

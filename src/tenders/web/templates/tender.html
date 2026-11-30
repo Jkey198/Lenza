@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% set section = "profiles" if profile else "all" %}
+{% block title %}{{ tender.number }} — {{ tender.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="small" style="margin:0">
+    {% if profile %}<a href="/profiles/{{ profile.id }}">← к подборке «{{ profile.name }}»</a>
+    {% else %}<a href="/tenders">← все закупки</a>{% endif %}
+  </p>
+  <div class="actions small">
+    <span class="muted">Оценка для профиля:</span>
+    {% for p in profiles %}
+      <a class="btn {{ 'on' if profile and p.id == profile.id }}" href="/tenders/{{ tender.id }}?profile={{ p.id }}">{{ p.niche or p.name }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h1>{{ tender.title }}</h1>
+  <div class="muted small">
+    {{ tender.number }} · {{ tender.law.value }} · {{ tender.method }}
+    {% if tender.synthetic %}<span class="tag synthetic">синтетические данные для демо</span>{% endif %}
+    {% if tender.url and tender.url.startswith(('https://', 'http://')) %} · <a href="{{ tender.url }}" rel="noopener" target="_blank">источник</a>{% endif %}
+  </div>
+  <dl class="grid" style="margin-top:14px">
+    <div><dt>Заказчик</dt><dd>{{ tender.customer }}</dd></div>
+    <div><dt>Регион</dt><dd>{{ tender.region_name or "—" }}</dd></div>
+    <div><dt>НМЦК</dt><dd>{{ tender.nmck | money }}</dd></div>
+    <div><dt>Подача заявок до</dt><dd>{{ tender.deadline_at.strftime("%d.%m.%Y %H:%M") }} ({{ "%.0f" | format(tender.days_to_deadline(now)) }} дн.)</dd></div>
+    <div><dt>Обеспечение заявки</dt><dd>{{ "%g%%" | format(tender.bid_security_percent) if tender.bid_security_percent is not none else "—" }}</dd></div>
+    <div><dt>Обеспечение контракта</dt><dd>{{ "%g%%" | format(tender.contract_security_percent) if tender.contract_security_percent is not none else "—" }}</dd></div>
+    <div><dt>ОКПД2</dt><dd>{{ tender.okpd2 | join(", ") or "—" }}</dd></div>
+  </dl>
+</div>
+
+{% if profile %}
+{% include "partials/mark.html" ignore missing %}
+<div class="card">
+  <h2>Соответствие профилю «{{ profile.name }}»</h2>
+  {% if score is none %}
+    <p class="muted">Закупка ещё не оценивалась для этого профиля.</p>
+  {% elif not score.prefilter_passed %}
+    <p><span class="score none">—</span> Отсеяно префильтром, LLM не вызывалась:</p>
+    {% for r in score.prefilter.rejections %}<span class="tag">{{ r }}</span>{% endfor %}
+  {% else %}
+    <p><span class="score {{ score.score | score_class }}">{{ score.score }}</span>
+      <span class="muted small">из 100 · модель: {{ score.provider }} · промпт {{ score.prompt_version }}</span></p>
+    <div><strong class="small">Почему:</strong>
+      {% for r in score.reasons %}<span class="tag ok">{{ r }}</span>{% endfor %}</div>
+    {% if score.red_flags %}
+      <div><strong class="small">Красные флаги:</strong>
+        {% for f in score.red_flags %}<span class="tag flag">{{ f }}</span>{% endfor %}</div>
+    {% endif %}
+  {% endif %}
+</div>
+{% else %}
+<div class="banner">Выберите профиль вверху, чтобы увидеть оценку соответствия и отметить решение по закупке.</div>
+{% endif %}
+
+<div class="card">
+  <h2>Выжимка документации</h2>
+  {% if summary is none %}
+    <p class="muted">Выжимка готовится только для закупок с оценкой не ниже порога профиля.</p>
+  {% else %}
+    {% set grouped = summary.by_field() %}
+    <table>
+      {% for key, label in fields.items() %}
+        <tr>
+          <th style="width:22%">{{ label }}</th>
+          <td>
+            {% for item in grouped[key] %}
+              <div style="margin-bottom:8px">
+                {{ item.text }}
+                <div class="src">Источник: {{ item.source.file }} → {{ item.source.section }}</div>
+                <blockquote>«{{ item.quote }}»</blockquote>
+              </div>
+            {% else %}
+              <span class="muted">{{ not_found }}</span>
+            {% endfor %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+    <p class="small muted">Каждый пункт подтверждён дословной цитатой из документа.
+      {% if summary.dropped_items %}Отброшено неподтверждённых пунктов: {{ summary.dropped_items }}.{% endif %}</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Документы</h2>
+  <ul>
+    {% for doc in tender.documents %}
+      <li><a href="/tenders/{{ tender.id }}/docs/{{ loop.index0 }}" target="_blank">{{ doc.name }}</a></li>
+    {% else %}
+      <li class="muted">Нет документов</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

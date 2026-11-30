@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set section = "profiles" %}
+{% block title %}Подборки — Tenders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Подборки</h1>
+    <div class="muted small">Открытых закупок в базе: {{ total_open }} · сегодня {{ now | dt }}.
+      Каждый профиль — это фильтр компании: что подходит, решают его правила и ИИ-оценка.</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/tenders">Искать по всем закупкам</a>
+    <a class="btn primary" href="/profiles/new">+ Новый профиль</a>
+  </div>
+</div>
+
+{% if not cards %}
+  <div class="card">
+    <h2>Профилей пока нет</h2>
+    <p>Создайте профиль компании: коды ОКПД2 или ключевые слова, регионы, диапазон НМЦК, лицензии.
+      Сервис сразу покажет, сколько закупок под него подходит.</p>
+    <a class="btn primary" href="/profiles/new">Создать профиль</a>
+  </div>
+{% endif %}
+
+<div class="cards">
+  {% for card in cards %}
+    {% set p = card.profile %}
+    <div class="card">
+      <h2 style="margin-bottom:2px"><a href="/profiles/{{ p.id }}">{{ p.name }}</a></h2>
+      <div class="muted small">{{ p.niche or "ниша не указана" }} · порог {{ p.score_threshold }}</div>
+      {% if card.rescoring %}<div class="banner small" style="margin:10px 0 0">Подборка пересчитывается…</div>{% endif %}
+      <div class="stats">
+        <div class="stat"><b>{{ card.fit }}</b><span>подходят</span></div>
+        <div class="stat"><b>{{ card.new }}</b><span>новых с визита</span></div>
+        <div class="stat"><b>{{ card.urgent }}</b><span>подача ≤ 3 дн.</span></div>
+      </div>
+      <ul class="mini">
+        {% for item in card.top %}
+          <li><span class="score {{ item.score.score | score_class }}">{{ item.score.score }}</span>
+            <a href="/tenders/{{ item.tender.id }}?profile={{ p.id }}">{{ item.tender.title | truncate(70) }}</a></li>
+        {% else %}
+          <li class="muted">Подходящих закупок пока нет</li>
+        {% endfor %}
+      </ul>
+      <div class="actions">
+        <a class="btn primary" href="/profiles/{{ p.id }}">Открыть подборку</a>
+        <a class="btn" href="/profiles/{{ p.id }}/edit">Настроить фильтр</a>
+        <a class="btn" href="/profiles/{{ p.id }}/notifications">Уведомления</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

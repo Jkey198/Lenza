@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>CJM «как будет» — Tenders</title>
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #e9ebef; }
+    body {
+      font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: #1d2330;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 297mm; height: 210mm; margin: 0 auto; padding: 7mm 8mm 6mm;
+      background: #fff; overflow: hidden;
+    }
+    @media screen { .page { margin: 10mm auto; box-shadow: 0 2px 12px rgba(0, 0, 0, .15); } }
+
+    h1 { font-size: 14pt; margin: 0 0 3mm; }
+    h1 small { font-size: 9pt; font-weight: 400; color: #6b7385; margin-left: 3mm; }
+
+    .num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 5mm; height: 5mm; border-radius: 50%; background: #6b7385; color: #fff;
+      font-size: 7pt; font-weight: 700; flex: none;
+    }
+
+    .top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4mm; margin-bottom: 3mm; }
+    .box { background: #eef0f4; border-radius: 2mm; padding: 2.2mm 3mm; font-size: 7.4pt; line-height: 1.35; }
+    .box .head { display: flex; gap: 2mm; align-items: center; font-weight: 700; font-size: 8pt; margin-bottom: 1mm; }
+    .box p { margin: 0; }
+
+    /* 14mm label column + 7 equal step columns; no gaps so the emotion chart aligns */
+    .grid { display: grid; grid-template-columns: 14mm repeat(7, 1fr); width: 281mm; }
+    .label {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm;
+      font-size: 6.5pt; color: #6b7385;
+    }
+    .label span.v { writing-mode: vertical-rl; transform: rotate(180deg); }
+    .cell { padding: 0 1mm; }
+
+    .stage {
+      margin: 0 1mm; height: 8mm; display: flex; align-items: center; padding-left: 3mm;
+      font-size: 7.5pt; font-weight: 700; color: #fff; background: #2f5bea;
+      clip-path: polygon(0 0, calc(100% - 4mm) 0, 100% 50%, calc(100% - 4mm) 100%, 0 100%, 2.5mm 50%);
+    }
+    .stage.s2 { background: #3d7be0; } .stage.s3 { background: #4f97d6; } .stage.s4 { background: #13804b; }
+
+    .step {
+      margin-top: 1.5mm; background: #d9dde5; border-radius: 1mm; height: 10mm; padding: 1mm 2mm;
+      font-size: 7pt; line-height: 1.2; font-weight: 700;
+    }
+    .step b { display: block; font-size: 6pt; color: #6b7385; letter-spacing: .05em; }
+
+    .desc {
+      margin-top: 1.5mm; border: .3mm solid #1d2330; height: 43mm; padding: 1.6mm 1.8mm;
+      font-size: 6.6pt; line-height: 1.3; position: relative;
+    }
+    .viz { margin-top: 1.5mm; border: .3mm solid #1d2330; height: 36mm; position: relative; }
+    .viz svg { width: 100%; height: 100%; display: block; }
+    .arrow::after {
+      content: ""; position: absolute; right: -2.4mm; top: 50%; transform: translateY(-50%);
+      border-left: 2mm solid #1d2330; border-top: 1.6mm solid transparent; border-bottom: 1.6mm solid transparent;
+    }
+
+    .emo-title { display: flex; gap: 2mm; align-items: center; font-size: 8pt; font-weight: 700; margin: 2.5mm 0 0; }
+    .emo { width: 281mm; height: 36mm; display: block; }
+
+    .foot { margin-top: 1mm; font-size: 6pt; color: #6b7385; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Карта клиентского пути (CJM)<small>Tenders · сценарий «как будет» · сайт с подборками закупок и ИИ-оценкой</small></h1>
+
+  <div class="top">
+    <div class="box">
+      <div class="head"><span class="num">1</span>Персона</div>
+      <p><b>Марина, 34 года, тендерный специалист</b> в ООО «ТехноСервис» (вымышленный IT-интегратор, 40 сотрудников, Москва).
+        Одна ведёт все закупки компании. Сейчас тратит 2–3 ч в день на поиск и чтение ТЗ, половину закупок отбрасывает уже после чтения.
+        <b>Цель:</b> не пропускать подходящие закупки и быстро решать «участвуем / нет». <b>Опасение:</b> ИИ ошибётся или что-то придумает.</p>
+    </div>
+    <div class="box">
+      <div class="head"><span class="num">2</span>Фокус внимания в клиентском пути</div>
+      <p><b>От первого визита на сайт до решения об участии.</b> Специалист один раз настраивает фильтр компании, дальше подходящие закупки сами приходят с оценкой 0–100
+        и выжимкой на страницу (у каждого пункта есть ссылка на документ), поэтому решение занимает минуты, а не часы. Ниша любая: фильтр задаётся в профиле компании.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 4: stages -->
+    <div class="label"><span class="num">4</span></div>
+    <div style="grid-column: span 2"><div class="stage">А. Подключение</div></div>
+    <div><div class="stage s2">Б. Подборка</div></div>
+    <div style="grid-column: span 2"><div class="stage s3">В. Анализ закупки</div></div>
+    <div style="grid-column: span 2"><div class="stage s4">Г. Решение и действие</div></div>
+
+    <!-- 3: steps -->
+    <div class="label"><span class="num">3</span></div>
+    <div class="cell"><div class="step"><b>ШАГ 1</b>Заходит на сайт, ищет закупки</div></div>
+    <div class="cell"><div class="step"><b>ШАГ 2</b>Настраивает профиль компании</div></div>
+    <div class="cell"><div class="step"><b>ШАГ 3</b>Получает сводку, открывает подборку</div></div>
+    <div class="cell"><div class="step"><b>ШАГ 4</b>Открывает карточку с выжимкой</div></div>
+    <div class="cell"><div class="step"><b>ШАГ 5</b>Проверяет причины и красные флаги</div></div>
+    <div class="cell"><div class="step"><b>ШАГ 6</b>Отмечает «участвуем / нет»</div></div>
+    <div class="cell"><div class="step"><b>ШАГ 7</b>Готовит заявку к дедлайну</div></div>
+
+    <!-- 5: description -->
+    <div class="label"><span class="num">5</span><span class="v">Описание</span></div>
+    <div class="cell"><div class="desc arrow">Коллега из отраслевого чата присылает ссылку на сайт. <b>Регистрации нет:</b> в «Все закупки» Марина вбивает «серверное оборудование», отмечает Москву и область и сразу видит список. Кнопка «Создать профиль из этих фильтров».</div></div>
+    <div class="cell"><div class="desc arrow">Форма предзаполнена из поиска. Добавляет коды <b>ОКПД2</b>, стоп-слова, диапазон <b>НМЦК</b>, лицензии, допустимое обеспечение. Справа <b>живое превью</b>: «подходит 14, за неделю 4; отсеяно по региону — 900, по НМЦК — 300».</div></div>
+    <div class="cell"><div class="desc arrow">В 9:00 на почту (или в Telegram) приходит сводка: <b>5 новых закупок</b> с оценкой. Марина переходит на сайт: в подборке они помечены «новая», с НМЦК, сроком, причинами и красными флагами. Нерелевантные отсеяны правилами ещё до ИИ.</div></div>
+    <div class="cell"><div class="desc arrow">По ссылке открывается карточка: <b>выжимка на одну страницу</b> (предмет и объём, сроки, требования к участнику, обеспечение, штрафы, подводные камни). У каждого пункта есть цитата и ссылка «файл → раздел».</div></div>
+    <div class="cell"><div class="desc arrow">Видит «требуется лицензия ФСТЭК — <b>у компании есть</b>», но рядом «аванс не предусмотрен» и «круглосуточный режим». Открывает исходный раздел документа и перепроверяет спорный пункт.</div></div>
+    <div class="cell"><div class="desc arrow">Нажимает <b>«Участвуем»</b> и пишет заметку руководителю, отправляет ему ссылку на карточку. Решение — <b>5–10 минут</b> вместо полудня. «Не участвуем» убирает закупку из подборки.</div></div>
+    <div class="cell"><div class="desc">Скачивает документацию из карточки, ставит дедлайн. Сервис <b>напоминает за 2 дня</b> до окончания подачи. По отклонённым закупкам Марина уточняет профиль, и подборки становятся точнее.</div></div>
+
+    <!-- 6: storyboard -->
+    <div class="label"><span class="num">6</span><span class="v">Визуализация</span></div>
+
+    <!-- step 1: person at a laptop searching all tenders -->
+    <div class="cell"><div class="viz arrow">
+      <svg viewBox="0 0 100 80" fill="none" stroke="#1d2330" stroke-width="1.4" stroke-linejoin="round" font-family="Arial">
+        <text x="13" y="16" font-size="10" fill="#2f5bea" stroke="none" font-weight="700">?</text>
+        <circle cx="18" cy="30" r="7"/><polygon points="18,38 8,68 28,68"/>
+        <rect x="34" y="14" width="58" height="40" rx="3"/>
+        <path d="M30 58 h66 l-4 6 h-58 z"/>
+        <rect x="38" y="19" width="50" height="8" rx="2" fill="#dbe4fd" stroke="#2f5bea" stroke-width="1"/>
+        <text x="40.5" y="24.6" font-size="4" fill="#1d2330" stroke="none">серверное оборуд…</text>
+        <circle cx="83" cy="23" r="2" stroke="#2f5bea" stroke-width=".9"/><line x1="84.5" y1="24.5" x2="86" y2="26" stroke="#2f5bea" stroke-width=".9"/>
+        <g stroke-width="1"><line x1="39" y1="33" x2="86" y2="33"/><line x1="39" y1="39" x2="80" y2="39"/>
+          <line x1="39" y1="45" x2="84" y2="45"/><line x1="39" y1="50" x2="72" y2="50"/></g>
+      </svg>
+    </div></div>
+
+    <!-- step 2: profile form -->
+    <div class="cell"><div class="viz arrow">
+      <svg viewBox="0 0 100 80" fill="none" stroke="#1d2330" stroke-width="1.4" stroke-linejoin="round" font-family="Arial">
+        <circle cx="18" cy="30" r="7"/><polygon points="18,38 8,68 28,68"/>
+        <rect x="36" y="8" width="52" height="66" rx="3"/><rect x="52" y="5" width="20" height="6" rx="2" fill="#d9dde5"/>
+        <g font-size="5.5" fill="#1d2330" stroke="none">
+          <text x="50" y="23">ОКПД2</text><text x="50" y="35">Регионы</text>
+          <text x="50" y="47">НМЦК</text><text x="50" y="59">Лицензии</text><text x="50" y="71">Обеспечение</text>
+        </g>
+        <rect x="41" y="18" width="6" height="6"/><rect x="41" y="30" width="6" height="6"/>
+        <rect x="41" y="42" width="6" height="6"/><rect x="41" y="54" width="6" height="6"/><rect x="41" y="66" width="6" height="6"/>
+        <g stroke="#13804b" stroke-width="1.8">
+          <polyline points="42,21 44,23 47,18"/><polyline points="42,33 44,35 47,30"/>
+          <polyline points="42,45 44,47 47,42"/><polyline points="42,57 44,59 47,54"/>
+        </g>
+      </svg>
+    </div></div>
+
+    <!-- step 3: morning notification with scores -->
+    <div class="cell"><div class="viz arrow">
+      <svg viewBox="0 0 100 80" fill="none" stroke="#1d2330" stroke-width="1.4" stroke-linejoin="round" font-family="Arial">
+        <circle cx="14" cy="14" r="5" stroke="#d28a00"/>
+        <g stroke="#d28a00"><line x1="14" y1="4" x2="14" y2="6"/><line x1="14" y1="22" x2="14" y2="24"/><line x1="4" y1="14" x2="6" y2="14"/><line x1="22" y1="14" x2="24" y2="14"/></g>
+        <rect x="32" y="6" width="40" height="70" rx="5"/>
+        <text x="52" y="15.5" font-size="4.2" fill="#1d2330" stroke="none" text-anchor="middle">9:00 · сводка</text>
+        <g stroke="none" font-size="6" font-weight="700" fill="#fff" text-anchor="middle">
+          <rect x="36" y="22" width="11" height="8" rx="2" fill="#13804b"/><text x="41.5" y="28.2">92</text>
+          <rect x="36" y="36" width="11" height="8" rx="2" fill="#13804b"/><text x="41.5" y="42.2">85</text>
+          <rect x="36" y="50" width="11" height="8" rx="2" fill="#b26b00"/><text x="41.5" y="56.2">74</text>
+        </g>
+        <g stroke-width="1"><line x1="50" y1="25" x2="68" y2="25"/><line x1="50" y1="29" x2="63" y2="29"/>
+          <line x1="50" y1="39" x2="68" y2="39"/><line x1="50" y1="43" x2="61" y2="43"/>
+          <line x1="50" y1="53" x2="68" y2="53"/><line x1="50" y1="57" x2="64" y2="57"/>
+          <line x1="37" y1="66" x2="67" y2="66" stroke-dasharray="2 2"/></g>
+        <path d="M80 30 a6 6 0 0 1 12 0 v7 l2 3 h-16 l2 -3 z"/><circle cx="86" cy="43" r="1.5"/>
+        <rect x="76" y="52" width="20" height="13" rx="1.5"/><polyline points="76,52 86,60 96,52"/>
+        <circle cx="92" cy="26" r="4" fill="#b3261e" stroke="none"/><text x="92" y="28" font-size="5" fill="#fff" stroke="none" text-anchor="middle">5</text>
+      </svg>
+    </div></div>
+
+    <!-- step 4: one-page summary with quote -->
+    <div class="cell"><div class="viz arrow">
+      <svg viewBox="0 0 100 80" fill="none" stroke="#1d2330" stroke-width="1.4" stroke-linejoin="round" font-family="Arial">
+        <path d="M14 6 h36 l10 10 v58 h-46 z"/><path d="M50 6 v10 h10"/>
+        <g stroke-width="1"><line x1="19" y1="22" x2="54" y2="22"/><line x1="19" y1="28" x2="50" y2="28"/></g>
+        <rect x="18" y="33" width="38" height="13" rx="1.5" fill="#dbe4fd" stroke="#2f5bea"/>
+        <text x="20.5" y="41.5" font-size="6" fill="#2f5bea" stroke="none" font-weight="700">«…»</text>
+        <text x="33" y="41.2" font-size="4.4" fill="#2f5bea" stroke="none">ТЗ → п. 4</text>
+        <g stroke-width="1"><line x1="19" y1="52" x2="54" y2="52"/><line x1="19" y1="58" x2="48" y2="58"/><line x1="19" y1="64" x2="52" y2="64"/></g>
+        <circle cx="80" cy="30" r="7"/><polygon points="80,38 69,68 91,68"/>
+        <line x1="74" y1="46" x2="61" y2="40"/>
+        <text x="70" y="12" font-size="6" fill="#13804b" stroke="none" font-weight="700">1 стр.</text>
+      </svg>
+    </div></div>
+
+    <!-- step 5: red flags under a magnifier -->
+    <div class="cell"><div class="viz arrow">
+      <svg viewBox="0 0 100 80" fill="none" stroke="#1d2330" stroke-width="1.4" stroke-linejoin="round" font-family="Arial">
+        <polygon points="20,8 36,36 4,36" stroke="#b3261e" stroke-width="1.8"/>
+        <text x="20" y="32" font-size="15" fill="#b3261e" stroke="none" text-anchor="middle" font-weight="700">!</text>
+        <path d="M46 8 h34 l8 8 v56 h-42 z"/>
+        <g stroke-width="1"><line x1="51" y1="20" x2="82" y2="20"/><line x1="51" y1="26" x2="78" y2="26"/><line x1="51" y1="32" x2="82" y2="32"/></g>
+        <circle cx="63" cy="50" r="11" stroke-width="1.8"/><line x1="71" y1="58" x2="80" y2="67" stroke-width="2.6"/>
+        <g font-size="5.5" stroke="none" font-weight="700">
+          <rect x="4" y="46" width="30" height="9" rx="2" fill="#e7f5ee"/><text x="7" y="52.5" fill="#13804b">ФСТЭК ✓</text>
+          <rect x="4" y="59" width="30" height="9" rx="2" fill="#fdecea"/><text x="7" y="65.5" fill="#b3261e">аванс ✗</text>
+        </g>
+      </svg>
+    </div></div>
+
+    <!-- step 6: decision with the manager -->
+    <div class="cell"><div class="viz arrow">
+      <svg viewBox="0 0 100 80" fill="none" stroke="#1d2330" stroke-width="1.4" stroke-linejoin="round" font-family="Arial">
+        <circle cx="18" cy="34" r="7"/><polygon points="18,42 7,72 29,72"/>
+        <circle cx="82" cy="34" r="7"/><polygon points="82,42 71,72 93,72"/>
+        <rect x="42" y="40" width="16" height="26" rx="3"/><line x1="46" y1="47" x2="54" y2="47"/><line x1="46" y1="52" x2="52" y2="52"/>
+        <path d="M30 52 q6 -6 11 -2" /><path d="M59 50 q6 -4 11 2"/>
+        <polyline points="30,16 39,26 56,6" stroke="#13804b" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="86" cy="10" r="7"/><polyline points="86,6 86,10 89,12"/>
+        <text x="63" y="12" font-size="5.5" fill="#1d2330" stroke="none">5 мин</text>
+      </svg>
+    </div></div>
+
+    <!-- step 7: calendar deadline + reminder -->
+    <div class="cell"><div class="viz">
+      <svg viewBox="0 0 100 80" fill="none" stroke="#1d2330" stroke-width="1.4" stroke-linejoin="round" font-family="Arial">
+        <rect x="8" y="12" width="48" height="44" rx="3"/><rect x="8" y="12" width="48" height="9" fill="#d9dde5"/>
+        <line x1="18" y1="8" x2="18" y2="15"/><line x1="46" y1="8" x2="46" y2="15"/>
+        <g fill="#6b7385" stroke="none">
+          <circle cx="16" cy="28" r="1.4"/><circle cx="26" cy="28" r="1.4"/><circle cx="36" cy="28" r="1.4"/><circle cx="46" cy="28" r="1.4"/>
+          <circle cx="16" cy="38" r="1.4"/><circle cx="26" cy="38" r="1.4"/><circle cx="46" cy="38" r="1.4"/>
+          <circle cx="16" cy="48" r="1.4"/><circle cx="26" cy="48" r="1.4"/><circle cx="36" cy="48" r="1.4"/><circle cx="46" cy="48" r="1.4"/>
+        </g>
+        <circle cx="36" cy="38" r="5" stroke="#b3261e" stroke-width="1.8"/>
+        <rect x="62" y="40" width="28" height="34" rx="1.5"/><rect x="66" y="36" width="28" height="34" rx="1.5" fill="#fff"/>
+        <g stroke-width="1"><line x1="70" y1="44" x2="90" y2="44"/><line x1="70" y1="50" x2="88" y2="50"/><line x1="70" y1="56" x2="90" y2="56"/></g>
+        <path d="M70 12 a5 5 0 0 1 10 0 v6 l2 2 h-14 l2 -2 z" stroke="#2f5bea"/>
+        <text x="62" y="31" font-size="5.5" fill="#2f5bea" stroke="none">за 2 дня</text>
+        <text x="8" y="66" font-size="6" fill="#13804b" stroke="none" font-weight="700">Заявка вовремя</text>
+      </svg>
+    </div></div>
+  </div>
+
+  <!-- 7: emotional journey; viewBox matches 281mm x 33mm, label column = 14mm -->
+  <div class="emo-title"><span class="num">7</span>Эмоции</div>
+  <svg class="emo" viewBox="0 0 281 36" font-family="Arial">
+    <g font-size="2.6" fill="#6b7385" text-anchor="end"><text x="11" y="7.4">+2</text><text x="11" y="13.4">+1</text><text x="11" y="19.4">0</text><text x="11" y="25.4">−1</text><text x="11" y="31.4">−2</text></g>
+    <g stroke="#9aa1b1" stroke-width=".15" stroke-dasharray=".8 .8"><line x1="14" y1="6.5" x2="281" y2="6.5"/><line x1="14" y1="12.5" x2="281" y2="12.5"/><line x1="14" y1="24.5" x2="281" y2="24.5"/><line x1="14" y1="30.5" x2="281" y2="30.5"/></g>
+    <line x1="14" y1="18.5" x2="281" y2="18.5" stroke="#1d2330" stroke-width=".3"/>
+    <!-- x = 14 + 38.14 * (step - 0.5); y = 18.5 - 6 * emotion -->
+    <polyline fill="none" stroke="#2f5bea" stroke-width=".7" stroke-linejoin="round" points="33.07,12.5 71.21,18.5 109.36,6.5 147.50,6.5 185.64,12.5 223.79,6.5 261.93,12.5"/>
+    <g>
+      <circle cx="33.07" cy="12.5" r="1.1" fill="#2f5bea"/>
+      <circle cx="71.21" cy="18.5" r="1.1" fill="#b26b00"/>
+      <circle cx="109.36" cy="6.5" r="1.1" fill="#13804b"/>
+      <circle cx="147.50" cy="6.5" r="1.1" fill="#13804b"/>
+      <circle cx="185.64" cy="12.5" r="1.1" fill="#2f5bea"/>
+      <circle cx="223.79" cy="6.5" r="1.1" fill="#13804b"/>
+      <circle cx="261.93" cy="12.5" r="1.1" fill="#2f5bea"/>
+    </g>
+    <g font-size="2.5" fill="#1d2330" text-anchor="middle">
+      <text x="16.07" y="10.3" text-anchor="start">+1 · интерес: «ещё один агрегатор?»</text>
+      <text x="109.36" y="4.3" text-anchor="middle">+2 · не листать 300 результатов</text>
+      <text x="147.50" y="4.3" text-anchor="middle">+2 · 1 страница вместо 40</text>
+      <text x="185.64" y="15.8" text-anchor="middle">+1 · риски видны до подачи</text>
+      <text x="223.79" y="4.3" text-anchor="middle">+2 · решение за 5 минут</text>
+      <text x="280.00" y="15.8" text-anchor="end">+1 · заявка трудоёмкая, но вовремя</text>
+      <text x="71.21" y="22">0 · надо подумать над кодами и лицензиями</text>
+      <text x="71.21" y="27.6" fill="#6b7385">точка риска оттока → готовые шаблоны профилей</text>
+    </g>
+  </svg>
+
+  <div class="foot">
+    <span>① персона · ② фокус · ③ шаги · ④ стадии · ⑤ описание · ⑥ раскадровка · ⑦ эмоции (−2…+2)</span>
+    <span>Tenders · команда проекта · ноябрь 2026</span>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Synthetic demo profile: custom software development studio
+name: "ООО «Код и Ко» (демо)"
+niche: "Разработка и сопровождение ПО"
+description: "Веб- и мобильная разработка, сопровождение информационных систем заказчика."
+okpd2: ["62.01"]
+keywords:
+  - "разработк"
+  - "программного обеспечения"
+  - "сопровождени"
+  - "доработк"
+  - "информационной систем"
+  - "мобильного приложения"
+  - "веб-сайт"
+stop_words: ["неисключительных прав", "лицензий на право"]
+regions: ["77", "50"]
+nmck_min: 300000
+nmck_max: 15000000
+min_days_to_deadline: 5
+capabilities:
+  - "команда 25 разработчиков: Python, Java, Kotlin, Swift"
+  - "опыт сопровождения государственных информационных систем"
+constraints:
+  max_bid_security_percent: 5
+  max_contract_security_percent: 10
+score_threshold: 70

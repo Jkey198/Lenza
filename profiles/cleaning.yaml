@@ -1,0 +1,18 @@
+# Synthetic demo profile: cleaning company
+name: "ООО «Чистый город» (демо)"
+niche: "Клининг"
+description: "Уборка помещений и прилегающих территорий для учреждений."
+okpd2: ["81.21", "81.22"]
+keywords: ["уборк", "клининг", "содержанию помещений"]
+stop_words: ["вывоз снега", "коммунальных отходов"]
+regions: ["77", "50"]
+nmck_min: 100000
+nmck_max: 5000000
+min_days_to_deadline: 3
+capabilities:
+  - "собственный штат 60 уборщиков"
+  - "работа в медицинских учреждениях по СанПиН"
+constraints:
+  max_bid_security_percent: 5
+  max_contract_security_percent: 10
+score_threshold: 70

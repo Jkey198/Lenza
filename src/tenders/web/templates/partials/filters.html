@@ -1,0 +1,68 @@
+{# shared filter panel; `profile` is None on the "all tenders" page #}
+<form id="filters" class="card filters" method="get" action="{{ base_url }}"
+      hx-get="{{ base_url }}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="change, submit, keyup changed delay:500ms from:#f-q"
+      hx-on:htmx:config-request="dropEmptyParams(event)">
+  {% if seen %}<input type="hidden" name="seen" value="{{ seen }}">{% endif %}
+
+  <label for="f-q">Поиск</label>
+  <input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="предмет, заказчик, номер">
+
+  {% if profile %}
+    <label for="f-score">Оценка не ниже</label>
+    <input id="f-score" type="number" name="min_score" min="0" max="100"
+           value="{{ query.min_score if query.min_score is not none }}" placeholder="0–100, порог {{ profile.score_threshold }}">
+
+    <fieldset>
+      <legend>Отметки</legend>
+      {% for value, label in [("none", "Без отметки"), ("favorite", "В избранном"), ("participate", "Участвуем"), ("skip", "Не участвуем")] %}
+        <label class="check"><input type="checkbox" name="statuses" value="{{ value }}" {{ 'checked' if value in query.statuses }}> {{ label }}</label>
+      {% endfor %}
+      <div class="small muted">Ничего не выбрано — все, кроме «Не участвуем».</div>
+    </fieldset>
+
+    <label class="check" style="margin-top:10px"><input type="checkbox" name="only_new" value="true" {{ 'checked' if query.only_new }}> Только новые с прошлого визита</label>
+    <label class="check"><input type="checkbox" name="include_rejected" value="true" {{ 'checked' if query.include_rejected }}> Показать отсеянные префильтром</label>
+  {% endif %}
+
+  <fieldset>
+    <legend>Закон</legend>
+    {% for value, label in [("44-FZ", "44-ФЗ"), ("223-FZ", "223-ФЗ"), ("commercial", "Коммерческие")] %}
+      <label class="check"><input type="checkbox" name="laws" value="{{ value }}" {{ 'checked' if value in query.laws }}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <label>Регион</label>
+  <details {{ 'open' if query.regions }}>
+    <summary>{{ query.regions | length }} выбрано из {{ regions | length }}</summary>
+    {% for code, name in regions %}
+      <label class="check"><input type="checkbox" name="regions" value="{{ code }}" {{ 'checked' if code in query.regions }}> {{ name }}</label>
+    {% endfor %}
+  </details>
+
+  <label>НМЦК, ₽</label>
+  <div class="row2">
+    <input type="text" inputmode="numeric" name="nmck_min" placeholder="от" value="{{ query.nmck_min if query.nmck_min is not none }}">
+    <input type="text" inputmode="numeric" name="nmck_max" placeholder="до" value="{{ query.nmck_max if query.nmck_max is not none }}">
+  </div>
+
+  <label>До окончания подачи, дней</label>
+  <div class="row2">
+    <input type="number" min="0" max="365" name="min_days_left" placeholder="не меньше" value="{{ query.min_days_left if query.min_days_left is not none }}">
+    <input type="number" min="0" max="365" name="max_days_left" placeholder="не больше" value="{{ query.max_days_left if query.max_days_left is not none }}">
+  </div>
+
+  <label for="f-sort">Сортировка</label>
+  <select id="f-sort" name="sort">
+    {% for value, label in SORT_LABELS.items() %}
+      {% if profile or value != "score" %}
+        <option value="{{ value }}" {{ 'selected' if query.sort == value }}>{{ label }}</option>
+      {% endif %}
+    {% endfor %}
+  </select>
+
+  <div class="buttons">
+    <button class="btn primary" type="submit">Применить</button>
+    <a class="small" href="{{ base_url }}">Сбросить</a>
+  </div>
+</form>

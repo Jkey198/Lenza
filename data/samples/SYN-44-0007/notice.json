@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "number": "SYN-44-0007",
+  "law": "44-ФЗ",
+  "title": "Тестирование на проникновение веб-портала и анализ защищённости информационной безопасности",
+  "description": "пентест веб-портала; отчёт об уязвимостях",
+  "customer": {
+    "name": "ГБУ «Мосинфоцентр» (вымышленный)"
+  },
+  "region": {
+    "code": "77",
+    "name": "г. Москва"
+  },
+  "okpd2": [
+    "62.02.20.000"
+  ],
+  "nmck": "1 200 000,00",
+  "currency": "RUB",
+  "published_at": "2026-11-20T10:00:00",
+  "deadline_at": "2026-11-30T09:00:00",
+  "method": "Электронный аукцион",
+  "bid_security": "1%",
+  "contract_security": "5%",
+  "url": null,
+  "documents": [
+    {
+      "name": "Техническое задание.md",
+      "file": "docs/tz.md"
+    },
+    {
+      "name": "Проект контракта.md",
+      "file": "docs/contract.md"
+    },
+    {
+      "name": "Требования к заявке.md",
+      "file": "docs/application.md"
+    }
+  ]
+}

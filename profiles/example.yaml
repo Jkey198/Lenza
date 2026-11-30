@@ -1,0 +1,18 @@
+# Profile template (not loaded by the app). Copy to profiles/<id>.yaml; <id> = file name.
+# The profile IS the category filter: there is no global niche (docs/decisions.md, docs/profiles.md).
+name: "ООО Пример"
+niche: "чем занимается компания, одной строкой"
+description: "пара предложений для LLM-оценки"
+okpd2: []            # code prefixes, e.g. ["62.01", "62.02.20"]; match = tender code starts with prefix
+keywords: []         # substrings of title/description; use stems: "уборк", "проникновени"
+stop_words: []       # substrings of the title that reject a tender
+regions: []          # region codes ("77", "50"); empty = all regions
+laws: []             # ["44-FZ", "223-FZ", "commercial"]; empty = all
+nmck_min: 100000
+nmck_max: 5000000
+min_days_to_deadline: 3
+capabilities: []     # licenses, certificates, experience: the LLM checks requirements against them
+constraints:
+  max_bid_security_percent: 5
+  max_contract_security_percent: 10
+score_threshold: 70  # notify and summarize at or above this score

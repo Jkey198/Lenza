@@ -1,0 +1,76 @@
+{# result list; swapped by HTMX on every filter change #}
+<div id="results">
+  <div class="results-head">
+    <div><b>Найдено: {{ result.total }}</b>
+      {% if result.pages > 1 %}<span class="muted small"> · страница {{ result.page }} из {{ result.pages }}</span>{% endif %}</div>
+    {% if invalid %}<span class="tag flag">Проигнорированы неверные фильтры: {{ invalid | join(", ") }}</span>{% endif %}
+  </div>
+
+  <div class="card" style="padding:6px 14px">
+  {% if not result.items %}
+    <p class="muted">Под эти фильтры ничего не подходит. Попробуйте ослабить условия
+      {% if profile %}или включите «Показать отсеянные префильтром»{% endif %}.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr>
+          {% if profile %}<th>Оценка</th>{% endif %}
+          <th>Закупка</th><th>Регион</th><th class="num">НМЦК</th><th class="num">Подача до</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in result.items %}
+          {% set t = item.tender %}
+          {% set s = item.score %}
+          <tr class="{{ 'rejected' if s and not s.prefilter_passed }}">
+            {% if profile %}
+              <td>
+                {% if s.prefilter_passed %}
+                  <span class="score {{ s.score | score_class }}">{{ s.score }}</span>
+                {% else %}
+                  <span class="score none" title="Отсеяно префильтром">—</span>
+                {% endif %}
+              </td>
+            {% endif %}
+            <td>
+              <a href="/tenders/{{ t.id }}{{ '?profile=' ~ profile.id if profile }}">{{ t.title }}</a>
+              <div class="small muted">{{ t.number }} · {{ t.law.value }} · {{ t.customer }}
+                {% if t.synthetic %}<span class="tag synthetic">синтетика</span>{% endif %}
+                {% if item.is_new %}<span class="tag new">новая</span>{% endif %}
+                {% if item.mark and item.mark.status %}<span class="tag mark-{{ item.mark.status }}">{{ MARK_LABELS[item.mark.status] }}</span>{% endif %}
+              </div>
+              {% if s %}
+                <div>
+                  {% if s.prefilter_passed %}
+                    {% for r in s.reasons[:2] %}<span class="tag ok">{{ r }}</span>{% endfor %}
+                    {% for f in s.red_flags[:3] %}<span class="tag flag">{{ f }}</span>{% endfor %}
+                  {% else %}
+                    {% for r in s.prefilter.rejections %}<span class="tag">{{ r }}</span>{% endfor %}
+                  {% endif %}
+                </div>
+              {% endif %}
+            </td>
+            <td class="small">{{ t.region_name or (t.region_code | region) }}</td>
+            <td class="num">{{ t.nmck | money }}</td>
+            <td class="num">{{ t.deadline_at | dt }}<div class="small muted">{{ "%.0f" | format(t.days_to_deadline(now)) }} дн.</div></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  </div>
+
+  {% if result.pages > 1 %}
+    <nav class="pagination">
+      {% if result.page > 1 %}
+        {% set url = query_url(base_url, query, page=result.page - 1, seen=seen or none) %}
+        <a class="btn" href="{{ url }}" hx-get="{{ url }}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true">← Назад</a>
+      {% endif %}
+      <span class="muted small">{{ result.page }} / {{ result.pages }}</span>
+      {% if result.page < result.pages %}
+        {% set url = query_url(base_url, query, page=result.page + 1, seen=seen or none) %}
+        <a class="btn" href="{{ url }}" hx-get="{{ url }}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true">Дальше →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</div>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tenders{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx-2.0.4.min.js"
+          integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" defer></script>
+  <script>
+    // keep shareable filter URLs short: empty inputs are not sent
+    function dropEmptyParams(event) {
+      const data = event.detail.formData;
+      for (const key of [...new Set(data.keys())]) {
+        if (data.getAll(key).every((value) => value === "")) data.delete(key);
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="inner">
+      <a class="brand" href="/">Tenders</a>
+      <nav class="nav">
+        {% set section = section | default("") %}
+        <a href="/" class="{{ 'active' if section == 'profiles' }}">Подборки</a>
+        <a href="/tenders" class="{{ 'active' if section == 'all' }}">Все закупки</a>
+      </nav>
+      <a class="btn primary" href="/profiles/new">+ Профиль</a>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1d2330">
+  <p style="color:#6b7385;font-size:13px">Новая подходящая закупка для «{{ profile.name }}»</p>
+  <h2 style="font-size:18px;margin:0 0 6px">
+    <span style="background:#13804b;color:#fff;border-radius:6px;padding:1px 8px">{{ score.score }}</span>
+    {{ tender.title }}
+  </h2>
+  <p style="margin:0">{{ tender.customer }} · {{ tender.region_name or "регион не указан" }}</p>
+  <p style="margin:0">НМЦК: <b>{{ tender.nmck | money }}</b> · подача до {{ tender.deadline_at.strftime("%d.%m.%Y %H:%M") }} · {{ tender.law.value }}</p>
+  {% if score.reasons %}<p style="color:#13804b">✅ {{ score.reasons | join("; ") }}</p>{% endif %}
+  {% if score.red_flags %}<p style="color:#b3261e">⚠️ {{ score.red_flags | join("; ") }}</p>{% endif %}
+  <p><a href="{{ card_url }}" style="background:#2f5bea;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Карточка и выжимка</a></p>
+  <p style="color:#6b7385;font-size:12px"><a href="{{ unsubscribe_url }}" style="color:#6b7385">Отписаться от подборки</a></p>
+</div>

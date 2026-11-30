@@ -1,0 +1,23 @@
+{# decision block on the tender card; swapped by HTMX after each change #}
+<div id="mark-block" class="card">
+  <h2>Решение по закупке</h2>
+  {% set url = "/tenders/" ~ tender.id ~ "/mark?profile=" ~ profile.id %}
+  {% set current = mark.status if mark and mark.status else "" %}
+  <form method="post" action="{{ url }}" hx-post="{{ url }}" hx-target="#mark-block" hx-swap="outerHTML">
+    <div class="actions">
+      {% for value, label in MARK_LABELS.items() %}
+        {# clicking the active status again clears it #}
+        <button class="btn {{ 'on' if current == value }}" type="submit" name="status"
+                value="{{ '' if current == value else value }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <div style="margin-top:10px">
+      <textarea name="note" rows="2" placeholder="Заметка для команды: почему участвуем или нет">{{ mark.note if mark }}</textarea>
+    </div>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn" type="submit" name="status" value="{{ current }}">Сохранить заметку</button>
+      {% if saved %}<span class="small muted">Сохранено</span>{% endif %}
+      <span class="small muted">Отметки видны всей команде и служат разметкой для проверки качества ИИ-оценки.</span>
+    </div>
+  </form>
+</div>

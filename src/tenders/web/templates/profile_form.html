@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% set section = "profiles" %}
+{% block title %}{{ "Настройка профиля" if profile_id else "Новый профиль" }} — Tenders{% endblock %}
+
+{% macro error(name) %}{% if form.errors.get(name) %}<div class="error">{{ form.errors[name] }}</div>{% endif %}{% endmacro %}
+{% macro textarea(name, label, hint, placeholder="") %}
+  <div class="field">
+    <label for="f-{{ name }}">{{ label }}</label>
+    <textarea id="f-{{ name }}" name="{{ name }}" placeholder="{{ placeholder }}">{{ form.values[name] }}</textarea>
+    <div class="hint">{{ hint }}</div>
+    {{ error(name) }}
+  </div>
+{% endmacro %}
+{% macro number(name, label, hint="", step="1", placeholder="") %}
+  <div class="field">
+    <label for="f-{{ name }}">{{ label }}</label>
+    <input id="f-{{ name }}" type="text" inputmode="decimal" name="{{ name }}" value="{{ form.values[name] }}" placeholder="{{ placeholder }}">
+    {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+    {{ error(name) }}
+  </div>
+{% endmacro %}
+
+{% block content %}
+{% set v = form.values %}
+<div class="page-head">
+  <div>
+    <h1>{{ "Настройка профиля" if profile_id else "Новый профиль" }}</h1>
+    <div class="muted small">Профиль — это фильтр компании. Справа сразу видно, сколько открытых закупок под него подходит
+      (считаются только правила, без ИИ). После сохранения закупки получат ИИ-оценку 0–100.</div>
+  </div>
+  {% if profile_id %}<div class="actions"><a class="btn" href="/profiles/{{ profile_id }}">← к подборке</a></div>{% endif %}
+</div>
+
+{% if form.errors %}<div class="banner error">Проверьте поля, отмеченные ниже.</div>{% endif %}
+
+<div class="editor">
+  <form id="profile-form" class="card" method="post"
+        action="{{ '/profiles/' ~ profile_id ~ '/edit' if profile_id else '/profiles/new' }}">
+    <h2>Компания</h2>
+    <div class="field">
+      <label for="f-name">Название</label>
+      <input id="f-name" type="text" name="name" value="{{ v.name }}" placeholder="ООО «Ромашка»" required>
+      {{ error("name") }}
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="f-niche">Чем занимается</label>
+        <input id="f-niche" type="text" name="niche" value="{{ v.niche }}" placeholder="Клининг, ИБ, разработка ПО…">
+      </div>
+      <div class="field">
+        <label for="f-description">Коротко о компании</label>
+        <input id="f-description" type="text" name="description" value="{{ v.description }}" placeholder="для ИИ-оценки">
+      </div>
+    </div>
+
+    <h2>Категория закупок</h2>
+    <div class="hint" style="margin:-6px 0 10px">Закупка проходит, если совпал код ОКПД2 <b>или</b> ключевое слово: заказчики часто ставят нетипичный код.</div>
+    {{ textarea("okpd2", "Коды ОКПД2 (префиксы)", "По одному на строке: 62.01 совпадёт с 62.01.11.000", "62.01\n81.21.10") }}
+    <div class="row">
+      {{ textarea("keywords", "Ключевые слова", "Пишите основы слов: «уборк», «проникновени». Регистр и «ё» не важны.", "уборк\nклининг") }}
+      {{ textarea("stop_words", "Стоп-слова", "Закупка отсеивается, если слово есть в предмете.", "вывоз снега") }}
+    </div>
+
+    <h2>География и закон</h2>
+    <div class="field">
+      <label>Регионы <span class="muted small">(ничего не выбрано — все регионы)</span></label>
+      <input type="search" placeholder="Найти регион" oninput="filterRegions(this.value)" style="margin-bottom:6px">
+      <div class="region-list" id="region-list">
+        {# selected regions first, so they are visible without scrolling #}
+        {% for selected in (true, false) %}
+          {% for code, name in REGIONS.items() if (code in v.regions) == selected %}
+            <label data-name="{{ name | lower }}"><input type="checkbox" name="regions" value="{{ code }}" {{ 'checked' if selected }}> {{ name }}</label>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="field">
+      <label>Закон <span class="muted small">(ничего не выбрано — любые)</span></label>
+      {% for value, label in [("44-FZ", "44-ФЗ"), ("223-FZ", "223-ФЗ"), ("commercial", "Коммерческие")] %}
+        <label style="display:inline-block;margin-right:14px;font-weight:400"><input type="checkbox" name="laws" value="{{ value }}" {{ 'checked' if value in v.laws }}> {{ label }}</label>
+      {% endfor %}
+    </div>
+
+    <h2>Деньги и сроки</h2>
+    <div class="row">
+      {{ number("nmck_min", "НМЦК от, ₽", placeholder="100 000") }}
+      {{ number("nmck_max", "НМЦК до, ₽", placeholder="5 000 000") }}
+    </div>
+    <div class="row">
+      {{ number("max_bid_security_percent", "Обеспечение заявки не больше, %", "Пусто — без ограничения") }}
+      {{ number("max_contract_security_percent", "Обеспечение контракта не больше, %", "Пусто — без ограничения") }}
+    </div>
+    {{ number("min_days_to_deadline", "Минимум дней на подготовку заявки") }}
+
+    <h2>Возможности компании</h2>
+    {{ textarea("capabilities", "Лицензии, допуски, опыт, ресурсы", "ИИ сверяет с ними требования из документации. Неподтверждённое требование — красный флаг.", "лицензия ФСТЭК на ТЗКИ\nопыт 10 госконтрактов") }}
+
+    <div class="field">
+      <label for="f-threshold">Порог оценки для выжимки и уведомлений: <output id="threshold-out">{{ v.score_threshold }}</output></label>
+      <input id="f-threshold" type="range" name="score_threshold" min="0" max="100" value="{{ v.score_threshold }}"
+             oninput="document.getElementById('threshold-out').value = this.value" style="width:100%">
+      {{ error("score_threshold") }}
+    </div>
+
+    <div class="actions" style="margin-top:8px">
+      <button class="btn primary" type="submit">{{ "Сохранить и пересчитать" if profile_id else "Создать профиль" }}</button>
+      <a class="btn" href="{{ '/profiles/' ~ profile_id if profile_id else '/' }}">Отмена</a>
+    </div>
+  </form>
+
+  <aside id="preview" class="card preview"
+         hx-post="/profiles/preview" hx-include="#profile-form" hx-swap="innerHTML"
+         hx-trigger="load, change from:#profile-form, keyup delay:600ms from:#profile-form">
+    <h3>Превью</h3>
+    <p class="muted">Считаем, сколько закупок подходит…</p>
+  </aside>
+</div>
+
+{% if profile_id %}
+  <form method="post" action="/profiles/{{ profile_id }}/delete" style="margin-top:8px"
+        onsubmit="return confirm('Удалить профиль вместе с оценками, отметками и подписками?')">
+    <button class="btn danger" type="submit">Удалить профиль</button>
+  </form>
+{% endif %}
+
+<script>
+  function filterRegions(text) {
+    const q = text.toLowerCase();
+    document.querySelectorAll("#region-list label").forEach((label) => {
+      label.style.display = label.dataset.name.includes(q) ? "" : "none";
+    });
+  }
+</script>
+{% endblock %}

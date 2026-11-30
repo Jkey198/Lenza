@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "number": "SYN-44-0012",
+  "law": "44-ФЗ",
+  "title": "Предоставление неисключительных прав на использование программного обеспечения (офисный пакет)",
+  "description": "300 лицензий офисного пакета на 1 год",
+  "customer": {
+    "name": "ГБУ «Центр закупок» (вымышленный)"
+  },
+  "region": {
+    "code": "77",
+    "name": "г. Москва"
+  },
+  "okpd2": [
+    "58.29.50.000"
+  ],
+  "nmck": "2 100 000,00",
+  "currency": "RUB",
+  "published_at": "2026-11-23T10:00:00",
+  "deadline_at": "2026-12-06T09:00:00",
+  "method": "Электронный аукцион",
+  "bid_security": "1%",
+  "contract_security": "5%",
+  "url": null,
+  "documents": [
+    {
+      "name": "Техническое задание.md",
+      "file": "docs/tz.md"
+    },
+    {
+      "name": "Проект контракта.md",
+      "file": "docs/contract.md"
+    },
+    {
+      "name": "Требования к заявке.md",
+      "file": "docs/application.md"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "number": "SYN-223-0011",
+  "law": "223-ФЗ",
+  "title": "Разработка корпоративного портала и веб-сайта компании",
+  "description": "разработка портала; миграция контента",
+  "customer": {
+    "name": "АО «Уральский машзавод» (вымышленный)"
+  },
+  "region": {
+    "code": "66",
+    "name": "Свердловская область"
+  },
+  "okpd2": [
+    "62.01.11.000"
+  ],
+  "nmck": "3 300 000,00",
+  "currency": "RUB",
+  "published_at": "2026-11-24T16:00:00",
+  "deadline_at": "2026-12-09T10:00:00",
+  "method": "Запрос предложений",
+  "bid_security": "",
+  "contract_security": "5%",
+  "url": null,
+  "documents": [
+    {
+      "name": "Техническое задание.md",
+      "file": "docs/tz.md"
+    },
+    {
+      "name": "Проект контракта.md",
+      "file": "docs/contract.md"
+    },
+    {
+      "name": "Требования к заявке.md",
+      "file": "docs/application.md"
+    }
+  ]
+}

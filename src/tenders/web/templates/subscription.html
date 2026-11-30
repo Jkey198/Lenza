@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Подписка — Tenders{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:40px auto">
+  {% if state == "confirmed" %}
+    <h1>Подписка подтверждена</h1>
+    <p>Будем присылать новые подходящие закупки по подборке «{{ profile.name if profile else "—" }}» и ежедневную сводку.</p>
+    {% if profile %}<a class="btn primary" href="/profiles/{{ profile.id }}">Открыть подборку</a>{% endif %}
+  {% elif state == "ask" %}
+    <h1>Отписаться?</h1>
+    <p>Письма по подборке «{{ profile.name if profile else "—" }}» больше не будут приходить. Адрес будет удалён.</p>
+    <form method="post" action="/subscriptions/unsubscribe/{{ token }}">
+      <button class="btn danger" type="submit">Отписаться</button>
+    </form>
+  {% else %}
+    <h1>Вы отписаны</h1>
+    <p class="muted">Подписки по этой ссылке больше нет, адрес удалён.</p>
+  {% endif %}
+</div>
+{% endblock %}

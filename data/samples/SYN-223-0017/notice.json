@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "number": "SYN-223-0017",
+  "law": "223-ФЗ",
+  "title": "Клининговые услуги для офиса компании",
+  "description": "ежедневная уборка офиса 900 кв. м",
+  "customer": {
+    "name": "ООО «Северная логистика» (вымышленный)"
+  },
+  "region": {
+    "code": "78",
+    "name": "г. Санкт-Петербург"
+  },
+  "okpd2": [
+    "81.21.10.000"
+  ],
+  "nmck": "900 000,00",
+  "currency": "RUB",
+  "published_at": "2026-11-26T12:00:00",
+  "deadline_at": "2026-12-10T12:00:00",
+  "method": "Запрос котировок",
+  "bid_security": "",
+  "contract_security": "",
+  "url": null,
+  "documents": [
+    {
+      "name": "Техническое задание.md",
+      "file": "docs/tz.md"
+    },
+    {
+      "name": "Проект контракта.md",
+      "file": "docs/contract.md"
+    },
+    {
+      "name": "Требования к заявке.md",
+      "file": "docs/application.md"
+    }
+  ]
+}

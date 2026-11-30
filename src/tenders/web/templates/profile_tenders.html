@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% set section = "profiles" %}
+{% block title %}{{ profile.name }} — подборка{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ profile.name }}</h1>
+    <div class="muted small">{{ profile.niche or "ниша не указана" }} · порог уведомлений {{ profile.score_threshold }} · сегодня {{ now | dt }}</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/profiles/{{ profile.id }}/edit">Настроить фильтр</a>
+    <a class="btn" href="/profiles/{{ profile.id }}/notifications">Уведомления</a>
+  </div>
+</div>
+
+{% include "partials/rescore_status.html" ignore missing %}
+
+<div class="layout">
+  <aside>{% include "partials/filters.html" %}</aside>
+  <section>{% include "partials/results.html" %}</section>
+</div>
+{% endblock %}

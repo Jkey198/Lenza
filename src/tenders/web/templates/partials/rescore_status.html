@@ -1,0 +1,10 @@
+{% if rescoring %}
+  <div id="rescore-status" class="banner"
+       hx-get="/profiles/{{ profile_id }}/status" hx-trigger="every 2s" hx-swap="outerHTML">
+    Пересчитываем подборку по новым правилам… Список обновится после завершения.
+  </div>
+{% elif polled %}
+  <div id="rescore-status" class="banner ok">
+    Подборка пересчитана. <a href="/profiles/{{ profile_id }}">Обновить список</a>
+  </div>
+{% endif %}

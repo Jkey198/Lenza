@@ -1,0 +1,16 @@
+<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1d2330">
+  <h2 style="font-size:18px">Подборка «{{ profile.name }}» на {{ now.strftime("%d.%m.%Y") }}</h2>
+  <table style="border-collapse:collapse;width:100%">
+    {% for item in items %}
+      <tr>
+        <td style="padding:8px 8px 8px 0;vertical-align:top"><span style="background:{{ '#13804b' if item.score.score >= 85 else '#b26b00' }};color:#fff;border-radius:6px;padding:1px 8px">{{ item.score.score }}</span></td>
+        <td style="padding:8px 0;border-bottom:1px solid #e3e6ec">
+          <a href="{{ base_url }}/tenders/{{ item.tender.id }}?profile={{ profile.id }}">{{ item.tender.title }}</a><br>
+          <span style="color:#6b7385;font-size:13px">НМЦК {{ item.tender.nmck | money }} · подача до {{ item.tender.deadline_at.strftime("%d.%m") }}</span>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+  <p><a href="{{ base_url }}/profiles/{{ profile.id }}">Открыть всю подборку</a></p>
+  <p style="color:#6b7385;font-size:12px"><a href="{{ unsubscribe_url }}" style="color:#6b7385">Отписаться от подборки</a></p>
+</div>

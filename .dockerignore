@@ -1,0 +1,11 @@
+.venv
+.env
+.git
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.db
+data
+docs
+tests
+graphify-out

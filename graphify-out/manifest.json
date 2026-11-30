@@ -1,0 +1,1250 @@
+{
+  "alembic/env.py": {
+    "mtime": 1795901865.6586359,
+    "seen": 1795902558.888444,
+    "ast_hash": "9c2a78a4af3e59502b612d4750a116a1",
+    "semantic_hash": ""
+  },
+  "alembic/versions/0001_initial.py": {
+    "mtime": 1795901968.2585537,
+    "seen": 1795902558.888447,
+    "ast_hash": "40d85a3705bddb715219e7d745e48d56",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0004/notice.json": {
+    "mtime": 1795902095.4574113,
+    "seen": 1795902558.888448,
+    "ast_hash": "4ad890a7fa9d11c121cbabcd3863e043",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0011/notice.json": {
+    "mtime": 1795902095.46227,
+    "seen": 1795902558.888449,
+    "ast_hash": "9eacdfb5929636e723fb7a8c7aeeb0b1",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0017/notice.json": {
+    "mtime": 1795902095.4656968,
+    "seen": 1795902558.888449,
+    "ast_hash": "850998003da467a67590368891b9ffbb",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0001/notice.json": {
+    "mtime": 1795902095.4556859,
+    "seen": 1795902558.8884501,
+    "ast_hash": "7cc130fb0bee5f9a0cab4b2438640e36",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0002/notice.json": {
+    "mtime": 1795902095.4563472,
+    "seen": 1795902558.8884501,
+    "ast_hash": "69bb988f322b78224c3e14b23449100d",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0003/notice.json": {
+    "mtime": 1795902095.4569187,
+    "seen": 1795902558.888451,
+    "ast_hash": "3be2e7032fabb08936ff23b7a9f9c907",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0005/notice.json": {
+    "mtime": 1795902095.457925,
+    "seen": 1795902558.888451,
+    "ast_hash": "fc3bd4d407868753a80cfe0d2eab24bd",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0006/notice.json": {
+    "mtime": 1795902095.4584467,
+    "seen": 1795902558.888452,
+    "ast_hash": "e29168d330b17ef4171b032a3329957b",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0007/notice.json": {
+    "mtime": 1795902095.4589977,
+    "seen": 1795902558.888452,
+    "ast_hash": "1192f23c44530424b2981813d2f89006",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0008/notice.json": {
+    "mtime": 1795902095.459561,
+    "seen": 1795902558.888453,
+    "ast_hash": "0fa3a36edf22a4e6a1150e4323b0b18f",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0009/notice.json": {
+    "mtime": 1795902095.4608457,
+    "seen": 1795902558.888453,
+    "ast_hash": "b2ce95d02981747fc8a6c1afb3300ad5",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0010/notice.json": {
+    "mtime": 1795902095.4615018,
+    "seen": 1795902558.888454,
+    "ast_hash": "72dbe01e93753306da9c6a7831391b48",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0012/notice.json": {
+    "mtime": 1795902095.4628804,
+    "seen": 1795902558.888454,
+    "ast_hash": "97853167af411040b52cdad49a341306",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0013/notice.json": {
+    "mtime": 1795902095.463453,
+    "seen": 1795902558.888454,
+    "ast_hash": "add083e499568fabe826f7befadb373b",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0014/notice.json": {
+    "mtime": 1795902095.4640303,
+    "seen": 1795902558.888455,
+    "ast_hash": "5de6ef12485e27d73cb413c3f76e8e40",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0015/notice.json": {
+    "mtime": 1795902095.4647481,
+    "seen": 1795902558.8884559,
+    "ast_hash": "fd0aa17cdf11cdf01fbd21a20ce48baf",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0016/notice.json": {
+    "mtime": 1795902095.4652243,
+    "seen": 1795902558.8884559,
+    "ast_hash": "e361a1112200113af47afa2e924f403d",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0018/notice.json": {
+    "mtime": 1795902095.4662173,
+    "seen": 1795902558.8884559,
+    "ast_hash": "c3f7d62c86ab885747212e751c472c9a",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0019/notice.json": {
+    "mtime": 1795902095.4667952,
+    "seen": 1795902558.888457,
+    "ast_hash": "d325183ef59f4cec8d0b733ba5bbee00",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0020/notice.json": {
+    "mtime": 1795902095.4673712,
+    "seen": 1795902558.888457,
+    "ast_hash": "9eafc9b7d788fed98624ed0eae0082a1",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0021/notice.json": {
+    "mtime": 1795902095.4679475,
+    "seen": 1795902558.888458,
+    "ast_hash": "e9adfa66fbd689d4b789b3214d4dd5cb",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0022/notice.json": {
+    "mtime": 1795902095.4685438,
+    "seen": 1795902558.888458,
+    "ast_hash": "b09d0b75a41f5b570689d9b3dd0c77f8",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0023/notice.json": {
+    "mtime": 1795902095.4690826,
+    "seen": 1795902558.888459,
+    "ast_hash": "a781d0141267c2a2b8a8bcdcf4858943",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0024/notice.json": {
+    "mtime": 1795902095.4696624,
+    "seen": 1795902558.888459,
+    "ast_hash": "a7d247036dfedb6694e177843579e57c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0025/notice.json": {
+    "mtime": 1795902095.4602358,
+    "seen": 1795902558.88846,
+    "ast_hash": "7c5b684a4adeba16252c70054622889a",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1795902149.057299,
+    "seen": 1795902558.88846,
+    "ast_hash": "4de5a8a0360a3673f39dc8f17ad976d2",
+    "semantic_hash": ""
+  },
+  "profiles/cleaning.yaml": {
+    "mtime": 1795901646.420232,
+    "seen": 1795902558.888461,
+    "ast_hash": "56f3395c091835230399f3016179cc60",
+    "semantic_hash": ""
+  },
+  "profiles/events-video.yaml": {
+    "mtime": 1795901646.421838,
+    "seen": 1795902558.888461,
+    "ast_hash": "4a74cc99586f2f7177e27cbba02e65c9",
+    "semantic_hash": ""
+  },
+  "profiles/example.yaml": {
+    "mtime": 1795901646.4233203,
+    "seen": 1795902558.888461,
+    "ast_hash": "a9cf1f18ebcef31ad3fd713025fd3c44",
+    "semantic_hash": ""
+  },
+  "profiles/infosec.yaml": {
+    "mtime": 1795901646.416977,
+    "seen": 1795902558.888462,
+    "ast_hash": "fd9085d2f90e8b5bab1ebf4073360b8d",
+    "semantic_hash": ""
+  },
+  "profiles/it-dev.yaml": {
+    "mtime": 1795901646.4186466,
+    "seen": 1795902558.888462,
+    "ast_hash": "6fb50d86172ea0804326f8900ff2241a",
+    "semantic_hash": ""
+  },
+  "pyproject.toml": {
+    "mtime": 1796024117.1467178,
+    "seen": 1796025406.5818722,
+    "ast_hash": "a33ccfb0d1725bdf24ad8e2c792d1bca",
+    "semantic_hash": ""
+  },
+  "scripts/gen_samples.py": {
+    "mtime": 1795902095.4270432,
+    "seen": 1795902558.888463,
+    "ast_hash": "a6ba0f44b365a79f8ec9612772d5087c",
+    "semantic_hash": ""
+  },
+  "src/tenders/__init__.py": {
+    "mtime": 1795901344.1501894,
+    "seen": 1795902558.888464,
+    "ast_hash": "6bd373bd0fb2c450299880b6ede97018",
+    "semantic_hash": ""
+  },
+  "src/tenders/bot/__init__.py": {
+    "mtime": 1795901373.8471045,
+    "seen": 1795902558.888464,
+    "ast_hash": "7182c50c764571412afd9afb6b461c6e",
+    "semantic_hash": ""
+  },
+  "src/tenders/bot/main.py": {
+    "mtime": 1796023807.7092319,
+    "seen": 1796025406.581874,
+    "ast_hash": "6642619dde21f147562ff88f4ed8616f",
+    "semantic_hash": ""
+  },
+  "src/tenders/bot/notify.py": {
+    "mtime": 1795901968.2593074,
+    "seen": 1795902558.888465,
+    "ast_hash": "ad21b67ca4110319a11ecde94b9c4216",
+    "semantic_hash": ""
+  },
+  "src/tenders/cli.py": {
+    "mtime": 1796024935.3246202,
+    "seen": 1796025406.5818748,
+    "ast_hash": "580af2a8c0e812a469bac4e826d93ea0",
+    "semantic_hash": ""
+  },
+  "src/tenders/config.py": {
+    "mtime": 1796025006.119338,
+    "seen": 1796025406.581876,
+    "ast_hash": "02a432db38651af3cbec93820fa66b83",
+    "semantic_hash": ""
+  },
+  "src/tenders/db/__init__.py": {
+    "mtime": 1795901343.9602742,
+    "seen": 1795902558.888466,
+    "ast_hash": "9ea29f7daf0683d7fc518d20e8b14dda",
+    "semantic_hash": ""
+  },
+  "src/tenders/db/base.py": {
+    "mtime": 1795901315.5589657,
+    "seen": 1795902558.8884668,
+    "ast_hash": "b0fcd1ec31afc08e58dfd6aa53353be2",
+    "semantic_hash": ""
+  },
+  "src/tenders/db/repo.py": {
+    "mtime": 1796025168.2687614,
+    "seen": 1796025406.581878,
+    "ast_hash": "37ffd2b1c9c2642a5972e188d3b7c7b8",
+    "semantic_hash": ""
+  },
+  "src/tenders/db/tables.py": {
+    "mtime": 1796025006.119687,
+    "seen": 1796025406.5818791,
+    "ast_hash": "201022c8ec50fa4f4d4ea6a6ec202fd5",
+    "semantic_hash": ""
+  },
+  "src/tenders/evaluation.py": {
+    "mtime": 1796024954.689355,
+    "seen": 1796025406.5818791,
+    "ast_hash": "47a0f767891aa505e4a3e3a783a3d5ef",
+    "semantic_hash": ""
+  },
+  "src/tenders/llm/__init__.py": {
+    "mtime": 1795901373.8468397,
+    "seen": 1795902558.888469,
+    "ast_hash": "39f8f09dfb5806fad1c39c1ccef2233c",
+    "semantic_hash": ""
+  },
+  "src/tenders/llm/base.py": {
+    "mtime": 1795901968.2583153,
+    "seen": 1795902558.888469,
+    "ast_hash": "50c28729e6ac8e418cc55a537437db77",
+    "semantic_hash": ""
+  },
+  "src/tenders/llm/factory.py": {
+    "mtime": 1795901517.4821382,
+    "seen": 1795902558.88847,
+    "ast_hash": "cb749b50bce22884a6b4a1dd3dcfd350",
+    "semantic_hash": ""
+  },
+  "src/tenders/llm/fake.py": {
+    "mtime": 1795901968.2586153,
+    "seen": 1795902558.88847,
+    "ast_hash": "8c854c2f1f73886c50abd3d02689bd67",
+    "semantic_hash": ""
+  },
+  "src/tenders/llm/gigachat.py": {
+    "mtime": 1795901517.2804558,
+    "seen": 1795902558.88847,
+    "ast_hash": "e3a0409abcea6554f1da8d8784e10b0c",
+    "semantic_hash": ""
+  },
+  "src/tenders/llm/yandexgpt.py": {
+    "mtime": 1795901517.0561254,
+    "seen": 1795902558.8884711,
+    "ast_hash": "99d3a452404ab397261ae6ea92c5befa",
+    "semantic_hash": ""
+  },
+  "src/tenders/models.py": {
+    "mtime": 1796024503.4625027,
+    "seen": 1796025406.581883,
+    "ast_hash": "3ac95749f3efb7a5c59691ed15275c59",
+    "semantic_hash": ""
+  },
+  "src/tenders/pipeline/__init__.py": {
+    "mtime": 1795901373.8467915,
+    "seen": 1795902558.888472,
+    "ast_hash": "184b9e70df0521827f6e492058dfaea2",
+    "semantic_hash": ""
+  },
+  "src/tenders/pipeline/documents.py": {
+    "mtime": 1795901404.941966,
+    "seen": 1795902558.888472,
+    "ast_hash": "457b11c54bd591bc44bd860e5c8a45a2",
+    "semantic_hash": ""
+  },
+  "src/tenders/pipeline/normalize.py": {
+    "mtime": 1795901373.480371,
+    "seen": 1795902558.888473,
+    "ast_hash": "07b08f5a860e3a8edb94afe759ce5c2b",
+    "semantic_hash": ""
+  },
+  "src/tenders/pipeline/prefilter.py": {
+    "mtime": 1796023687.6215832,
+    "seen": 1796025406.581887,
+    "ast_hash": "42f24aaf479dc194a2dd73e2d63da486",
+    "semantic_hash": ""
+  },
+  "src/tenders/pipeline/run.py": {
+    "mtime": 1796023784.3695273,
+    "seen": 1796025406.581888,
+    "ast_hash": "2b9b0628fb530ac1eb4b6173eed5a707",
+    "semantic_hash": ""
+  },
+  "src/tenders/pipeline/scoring.py": {
+    "mtime": 1795901467.6250727,
+    "seen": 1795902558.8884742,
+    "ast_hash": "8b399f19c310153af858333a0026aeea",
+    "semantic_hash": ""
+  },
+  "src/tenders/pipeline/summarize.py": {
+    "mtime": 1795901968.2602417,
+    "seen": 1795902558.8884742,
+    "ast_hash": "b21194278ac3270f7119ce4535af9d66",
+    "semantic_hash": ""
+  },
+  "src/tenders/profiles.py": {
+    "mtime": 1795901373.6677659,
+    "seen": 1795902558.888475,
+    "ast_hash": "beb3c97e87b89686cb5ee044332d8f77",
+    "semantic_hash": ""
+  },
+  "src/tenders/prompts/__init__.py": {
+    "mtime": 1795901429.1357682,
+    "seen": 1795902558.888475,
+    "ast_hash": "a8fcf34491233ad33a2fdb7378e3d8dc",
+    "semantic_hash": ""
+  },
+  "src/tenders/services.py": {
+    "mtime": 1796023901.5979826,
+    "seen": 1796025406.581892,
+    "ast_hash": "ecca4dc9d55ca66bcaae65b461a12dba",
+    "semantic_hash": ""
+  },
+  "src/tenders/sources/__init__.py": {
+    "mtime": 1795901373.8466477,
+    "seen": 1795902558.888476,
+    "ast_hash": "d29ded7c79fd1ba81a11d88e7a300b08",
+    "semantic_hash": ""
+  },
+  "src/tenders/sources/base.py": {
+    "mtime": 1795901372.976374,
+    "seen": 1795902558.888476,
+    "ast_hash": "da43b1d3878d88237ea7f1413e8a9805",
+    "semantic_hash": ""
+  },
+  "src/tenders/sources/local.py": {
+    "mtime": 1795901373.292198,
+    "seen": 1795902558.8884768,
+    "ast_hash": "959d6681e47655392fd642082b4ddc0a",
+    "semantic_hash": ""
+  },
+  "src/tenders/text.py": {
+    "mtime": 1795901389.161602,
+    "seen": 1795902558.8884768,
+    "ast_hash": "4f2bef99f8342b81a1b9908dc14f70e2",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/__init__.py": {
+    "mtime": 1795901373.8469563,
+    "seen": 1795902558.888478,
+    "ast_hash": "89733190536a3c0f8e9d8189cf1d822f",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/app.py": {
+    "mtime": 1796025168.2692504,
+    "seen": 1796025406.5818958,
+    "ast_hash": "1a1c5ddc40de992bf1c1ba68668b28cf",
+    "semantic_hash": ""
+  },
+  "tests/__init__.py": {
+    "mtime": 1795901952.0705564,
+    "seen": 1795902558.888479,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "tests/conftest.py": {
+    "mtime": 1796023884.7123568,
+    "seen": 1796025406.5819001,
+    "ast_hash": "86a780a60191b0c5b7525cb7598407a8",
+    "semantic_hash": ""
+  },
+  "tests/test_documents.py": {
+    "mtime": 1795901968.259944,
+    "seen": 1795902558.888479,
+    "ast_hash": "d45c02f147947372ecba0fbd5578d11d",
+    "semantic_hash": ""
+  },
+  "tests/test_llm_scoring.py": {
+    "mtime": 1795901968.260104,
+    "seen": 1795902558.88848,
+    "ast_hash": "80049a73dca517f54885cd2d56a2356e",
+    "semantic_hash": ""
+  },
+  "tests/test_normalize.py": {
+    "mtime": 1795901911.614039,
+    "seen": 1795902558.88848,
+    "ast_hash": "2e0ca89c7d3e473d0e613c742fbaf497",
+    "semantic_hash": ""
+  },
+  "tests/test_pipeline.py": {
+    "mtime": 1796023825.560198,
+    "seen": 1796025406.581905,
+    "ast_hash": "b764a03187b6fa970040ee6dd5f35c68",
+    "semantic_hash": ""
+  },
+  "tests/test_prefilter.py": {
+    "mtime": 1795901968.2601597,
+    "seen": 1795902558.8884811,
+    "ast_hash": "fd1864f33f41e27f7e3ca62e31cf2388",
+    "semantic_hash": ""
+  },
+  "tests/test_summarize.py": {
+    "mtime": 1795901968.2603102,
+    "seen": 1795902558.888482,
+    "ast_hash": "a5fc8be013d7b15be6126932d91c7e99",
+    "semantic_hash": ""
+  },
+  "tests/test_web_and_bot.py": {
+    "mtime": 1795901951.896643,
+    "seen": 1795902558.888482,
+    "ast_hash": "785a0201d571d797db4092d60ef5f3ae",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1796025382.0195055,
+    "seen": 1796025406.581908,
+    "ast_hash": "97a718396ca4b169a6a79fdb06b4ec45",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796025398.8783019,
+    "seen": 1796025406.581908,
+    "ast_hash": "4161a3ec199f5def34a627d0b24e617d",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0004/docs/application.md": {
+    "mtime": 1795902095.4575517,
+    "seen": 1795902558.888483,
+    "ast_hash": "8ab97c0579c41e0447d70ade4fac0ba8",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0004/docs/contract.md": {
+    "mtime": 1795902095.4575057,
+    "seen": 1795902558.888484,
+    "ast_hash": "b963691ff43a81ee794a9305d627d6b4",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0004/docs/tz.md": {
+    "mtime": 1795902095.4574585,
+    "seen": 1795902558.888484,
+    "ast_hash": "9afff5db0689fdfee5dc827beba32ca4",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0011/docs/application.md": {
+    "mtime": 1795902095.4624279,
+    "seen": 1795902558.8884852,
+    "ast_hash": "03f5b2da073ab272c03c9ebcde27898c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0011/docs/contract.md": {
+    "mtime": 1795902095.4623775,
+    "seen": 1795902558.8884852,
+    "ast_hash": "b18515b301ef947413d6f140ad0476b9",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0011/docs/tz.md": {
+    "mtime": 1795902095.4623256,
+    "seen": 1795902558.8884852,
+    "ast_hash": "eb6be41dea1f37bdf7d24ca7b340dae6",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0017/docs/application.md": {
+    "mtime": 1795902095.465823,
+    "seen": 1795902558.888486,
+    "ast_hash": "03f5b2da073ab272c03c9ebcde27898c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0017/docs/contract.md": {
+    "mtime": 1795902095.4657815,
+    "seen": 1795902558.8884869,
+    "ast_hash": "8ac0862169b7c1243774182de0bc8428",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-223-0017/docs/tz.md": {
+    "mtime": 1795902095.4657402,
+    "seen": 1795902558.8884869,
+    "ast_hash": "8274c79a4837ffe3093c869d7852da24",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0001/docs/application.md": {
+    "mtime": 1795902095.4559007,
+    "seen": 1795902558.888488,
+    "ast_hash": "844adcfb056ac7a1dea73042a8d8262c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0001/docs/contract.md": {
+    "mtime": 1795902095.4558392,
+    "seen": 1795902558.888488,
+    "ast_hash": "ac13033b830da6aa8ce169db3f3a16a9",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0001/docs/tz.md": {
+    "mtime": 1795902095.4557755,
+    "seen": 1795902558.888489,
+    "ast_hash": "786baf05accace6fe57bef86544084fd",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0002/docs/application.md": {
+    "mtime": 1795902095.4565206,
+    "seen": 1795902558.888489,
+    "ast_hash": "ddb367ab545f4d63d240a05a509b7b9c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0002/docs/contract.md": {
+    "mtime": 1795902095.4564655,
+    "seen": 1795902558.88849,
+    "ast_hash": "cf92814798bd346fb4e74f08c7177f75",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0002/docs/tz.md": {
+    "mtime": 1795902095.4564137,
+    "seen": 1795902558.88849,
+    "ast_hash": "1151c6325a167854c736bd25b90226cb",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0003/docs/application.md": {
+    "mtime": 1795902095.457052,
+    "seen": 1795902558.88849,
+    "ast_hash": "f244768acd08b0bdd263a1bb477a0192",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0003/docs/contract.md": {
+    "mtime": 1795902095.457011,
+    "seen": 1795902558.888491,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0003/docs/tz.md": {
+    "mtime": 1795902095.4569678,
+    "seen": 1795902558.888491,
+    "ast_hash": "ba35731f8e6f25d0838449ce739013d8",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0005/docs/application.md": {
+    "mtime": 1795902095.4580758,
+    "seen": 1795902558.888492,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0005/docs/contract.md": {
+    "mtime": 1795902095.4580247,
+    "seen": 1795902558.888492,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0005/docs/tz.md": {
+    "mtime": 1795902095.457977,
+    "seen": 1795902558.888493,
+    "ast_hash": "9effc0c95a67ccb30b31e705e6994d65",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0006/docs/application.md": {
+    "mtime": 1795902095.458602,
+    "seen": 1795902558.888493,
+    "ast_hash": "03f5b2da073ab272c03c9ebcde27898c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0006/docs/contract.md": {
+    "mtime": 1795902095.4585414,
+    "seen": 1795902558.888494,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0006/docs/tz.md": {
+    "mtime": 1795902095.4584913,
+    "seen": 1795902558.888494,
+    "ast_hash": "85429e033b09c0e9ac1d603deed44922",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0007/docs/application.md": {
+    "mtime": 1795902095.4591403,
+    "seen": 1795902558.8884952,
+    "ast_hash": "844adcfb056ac7a1dea73042a8d8262c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0007/docs/contract.md": {
+    "mtime": 1795902095.459094,
+    "seen": 1795902558.8884952,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0007/docs/tz.md": {
+    "mtime": 1795902095.459047,
+    "seen": 1795902558.8884952,
+    "ast_hash": "d927e33034572afd46b1e56a4b0e52d1",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0008/docs/application.md": {
+    "mtime": 1795902095.459703,
+    "seen": 1795902558.8884962,
+    "ast_hash": "320764b5bc927431c49d3c8eb17abadd",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0008/docs/contract.md": {
+    "mtime": 1795902095.4596534,
+    "seen": 1795902558.8884962,
+    "ast_hash": "2cab4636c949a2942192c89744c1608c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0008/docs/tz.md": {
+    "mtime": 1795902095.4596083,
+    "seen": 1795902558.8884969,
+    "ast_hash": "7e58249b4ad250013fa51f3493ec3fac",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0009/docs/application.md": {
+    "mtime": 1795902095.4609854,
+    "seen": 1795902558.8884969,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0009/docs/contract.md": {
+    "mtime": 1795902095.4609416,
+    "seen": 1795902558.8884978,
+    "ast_hash": "ac13033b830da6aa8ce169db3f3a16a9",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0009/docs/tz.md": {
+    "mtime": 1795902095.4608946,
+    "seen": 1795902558.8884978,
+    "ast_hash": "41a2a2f35b748e733605cf2a3cb99a1b",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0010/docs/application.md": {
+    "mtime": 1795902095.4618053,
+    "seen": 1795902558.888499,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0010/docs/contract.md": {
+    "mtime": 1795902095.4616363,
+    "seen": 1795902558.888499,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0010/docs/tz.md": {
+    "mtime": 1795902095.4615772,
+    "seen": 1795902558.888499,
+    "ast_hash": "b859583d76815209350dac9ef2c4b659",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0012/docs/application.md": {
+    "mtime": 1795902095.46305,
+    "seen": 1795902558.8885,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0012/docs/contract.md": {
+    "mtime": 1795902095.4629917,
+    "seen": 1795902558.8885,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0012/docs/tz.md": {
+    "mtime": 1795902095.462936,
+    "seen": 1795902558.888501,
+    "ast_hash": "63ba182d140e29da74fbf9b0123a7465",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0013/docs/application.md": {
+    "mtime": 1795902095.4636126,
+    "seen": 1795902558.888501,
+    "ast_hash": "19a67ab55a87a13bbb7b7f83d52b1cdd",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0013/docs/contract.md": {
+    "mtime": 1795902095.4635649,
+    "seen": 1795902558.8885021,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0013/docs/tz.md": {
+    "mtime": 1795902095.4635108,
+    "seen": 1795902558.8885021,
+    "ast_hash": "b6ff22e0183440123a18033c13e60d4e",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0014/docs/application.md": {
+    "mtime": 1795902095.4642134,
+    "seen": 1795902558.8885021,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0014/docs/contract.md": {
+    "mtime": 1795902095.4641602,
+    "seen": 1795902558.888503,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0014/docs/tz.md": {
+    "mtime": 1795902095.4640992,
+    "seen": 1795902558.888503,
+    "ast_hash": "d00c1f56bd9f4a106740c14909f8c2ef",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0015/docs/application.md": {
+    "mtime": 1795902095.4648747,
+    "seen": 1795902558.888504,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0015/docs/contract.md": {
+    "mtime": 1795902095.4648345,
+    "seen": 1795902558.888504,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0015/docs/tz.md": {
+    "mtime": 1795902095.4647937,
+    "seen": 1795902558.888505,
+    "ast_hash": "4e820f574fb9acad14de713cdccd02a9",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0016/docs/application.md": {
+    "mtime": 1795902095.4653573,
+    "seen": 1795902558.888505,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0016/docs/contract.md": {
+    "mtime": 1795902095.4653122,
+    "seen": 1795902558.8885062,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0016/docs/tz.md": {
+    "mtime": 1795902095.465266,
+    "seen": 1795902558.8885062,
+    "ast_hash": "5b6ceb951407391c0c16e69cbe3765e6",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0018/docs/application.md": {
+    "mtime": 1795902095.466374,
+    "seen": 1795902558.8885062,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0018/docs/contract.md": {
+    "mtime": 1795902095.4663196,
+    "seen": 1795902558.888507,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0018/docs/tz.md": {
+    "mtime": 1795902095.4662726,
+    "seen": 1795902558.888507,
+    "ast_hash": "1f7ffa7231ab27ec3aff8ec1dbc3820f",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0019/docs/application.md": {
+    "mtime": 1795902095.4669514,
+    "seen": 1795902558.8885078,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0019/docs/contract.md": {
+    "mtime": 1795902095.4669003,
+    "seen": 1795902558.8885078,
+    "ast_hash": "ac13033b830da6aa8ce169db3f3a16a9",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0019/docs/tz.md": {
+    "mtime": 1795902095.4668508,
+    "seen": 1795902558.888509,
+    "ast_hash": "bb510e435576870e634e88a140e3f317",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0020/docs/application.md": {
+    "mtime": 1795902095.467522,
+    "seen": 1795902558.888509,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0020/docs/contract.md": {
+    "mtime": 1795902095.467472,
+    "seen": 1795902558.888509,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0020/docs/tz.md": {
+    "mtime": 1795902095.467423,
+    "seen": 1795902558.88851,
+    "ast_hash": "880aa07c5cf2517f94792b3b47d50ec7",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0021/docs/application.md": {
+    "mtime": 1795902095.468105,
+    "seen": 1795902558.88851,
+    "ast_hash": "1e631e3944c7ab129e4bf1d247743c08",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0021/docs/contract.md": {
+    "mtime": 1795902095.4680548,
+    "seen": 1795902558.888511,
+    "ast_hash": "5845b30cd4033626c4cd0841a769e2fb",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0021/docs/tz.md": {
+    "mtime": 1795902095.468002,
+    "seen": 1795902558.888511,
+    "ast_hash": "371427931d71df953a83de58ce755f2c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0022/docs/application.md": {
+    "mtime": 1795902095.4686973,
+    "seen": 1795902558.888512,
+    "ast_hash": "fc307f8cc1d4e31f3d433d8c3ef42d71",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0022/docs/contract.md": {
+    "mtime": 1795902095.4686487,
+    "seen": 1795902558.888512,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0022/docs/tz.md": {
+    "mtime": 1795902095.4685993,
+    "seen": 1795902558.888513,
+    "ast_hash": "407cf78594b0c833754b7a5696090d31",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0023/docs/application.md": {
+    "mtime": 1795902095.4692295,
+    "seen": 1795902558.888513,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0023/docs/contract.md": {
+    "mtime": 1795902095.4691854,
+    "seen": 1795902558.888513,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0023/docs/tz.md": {
+    "mtime": 1795902095.4691408,
+    "seen": 1795902558.888514,
+    "ast_hash": "a896d09ca226343e3e4893a60247e4a8",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0024/docs/application.md": {
+    "mtime": 1795902095.469802,
+    "seen": 1795902558.888514,
+    "ast_hash": "7c5c754baf715ef592973af770ad7793",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0024/docs/contract.md": {
+    "mtime": 1795902095.4697566,
+    "seen": 1795902558.888515,
+    "ast_hash": "186da36306e839902bab0eba9481567c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0024/docs/tz.md": {
+    "mtime": 1795902095.4697104,
+    "seen": 1795902558.888515,
+    "ast_hash": "c3403fac4f90e5d8e086f7eec138b7fa",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0025/docs/application.md": {
+    "mtime": 1795902095.4604168,
+    "seen": 1795902558.8885162,
+    "ast_hash": "844adcfb056ac7a1dea73042a8d8262c",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0025/docs/contract.md": {
+    "mtime": 1795902095.460361,
+    "seen": 1795902558.8885162,
+    "ast_hash": "ac13033b830da6aa8ce169db3f3a16a9",
+    "semantic_hash": ""
+  },
+  "data/samples/SYN-44-0025/docs/tz.md": {
+    "mtime": 1795902095.460306,
+    "seen": 1795902558.8885162,
+    "ast_hash": "065e3521899f97357ad11dc007b6e9f0",
+    "semantic_hash": ""
+  },
+  "docs/architecture.md": {
+    "mtime": 1796025382.0187685,
+    "seen": 1796025406.581951,
+    "ast_hash": "24f8f8f927c5a221dda3fc1d46657178",
+    "semantic_hash": ""
+  },
+  "docs/cjm.html": {
+    "mtime": 1796025331.3668857,
+    "seen": 1796025406.581952,
+    "ast_hash": "fa4bc6a3d9807f62e25dc85e015d5b3f",
+    "semantic_hash": ""
+  },
+  "docs/cjm.md": {
+    "mtime": 1796025284.9317431,
+    "seen": 1796025406.581952,
+    "ast_hash": "6b13f464ba0087ed0404ff5402b3c26c",
+    "semantic_hash": ""
+  },
+  "docs/competitors.md": {
+    "mtime": 1795865753.6694112,
+    "seen": 1795902558.8885179,
+    "ast_hash": "e43f5d368bdc7deebc2d64492fbe303f",
+    "semantic_hash": ""
+  },
+  "docs/data-sources.md": {
+    "mtime": 1795902546.304583,
+    "seen": 1795902558.8885188,
+    "ast_hash": "29db34e4b174c9421ef0493ea388378c",
+    "semantic_hash": ""
+  },
+  "docs/decisions.md": {
+    "mtime": 1796025382.0238338,
+    "seen": 1796025406.581954,
+    "ast_hash": "657e20ab5f5ea1cc4f17d363f3960fa1",
+    "semantic_hash": ""
+  },
+  "docs/first-prompt.md": {
+    "mtime": 1795865753.6730313,
+    "seen": 1795902558.88852,
+    "ast_hash": "5100c1c5eeb94b14d17e002e592fccb5",
+    "semantic_hash": ""
+  },
+  "docs/idea.md": {
+    "mtime": 1795902546.3044305,
+    "seen": 1795902558.88852,
+    "ast_hash": "29865d5e1f76f6e27332e7e238dac4de",
+    "semantic_hash": ""
+  },
+  "docs/mvp.md": {
+    "mtime": 1796025382.0184443,
+    "seen": 1796025406.5819561,
+    "ast_hash": "f9168cf02b2e620c3270ab8e84fa40f0",
+    "semantic_hash": ""
+  },
+  "docs/profiles.md": {
+    "mtime": 1796025382.019151,
+    "seen": 1796025406.5819561,
+    "ast_hash": "edf3d6e6a147de428b5e211f0131fbd4",
+    "semantic_hash": ""
+  },
+  "docs/tasks.md": {
+    "mtime": 1796025382.0408275,
+    "seen": 1796025406.581957,
+    "ast_hash": "aea0915838cfc0446a244461b9dc0908",
+    "semantic_hash": ""
+  },
+  "docs/team.md": {
+    "mtime": 1795865753.6713524,
+    "seen": 1795902558.888522,
+    "ast_hash": "b52ffcc1735e6bcca5189d7c95e4a9c1",
+    "semantic_hash": ""
+  },
+  "src/tenders/prompts/scoring_v1.md": {
+    "mtime": 1795901428.7464235,
+    "seen": 1795902558.888522,
+    "ast_hash": "c1b331feb24f7d109b58bcb111a4dc66",
+    "semantic_hash": ""
+  },
+  "src/tenders/prompts/summary_v1.md": {
+    "mtime": 1795901428.9529648,
+    "seen": 1795902558.888523,
+    "ast_hash": "0265deeb772984d7b75c19be4736f71d",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/base.html": {
+    "mtime": 1796024848.3530924,
+    "seen": 1796025406.581963,
+    "ast_hash": "345ce22c16cc2ab5d43b4375c415dc9b",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/tender.html": {
+    "mtime": 1796024262.3839977,
+    "seen": 1796025406.5819688,
+    "ast_hash": "3c46d352807d1f32d83da73a0854a06d",
+    "semantic_hash": ""
+  },
+  "docs/cjm.pdf": {
+    "mtime": 1796025381.99901,
+    "seen": 1796025406.58197,
+    "ast_hash": "2c0386bdcff9109ef19acf66ecae65e6",
+    "semantic_hash": ""
+  },
+  "alembic/versions/0002_site.py": {
+    "mtime": 1796025006.11988,
+    "seen": 1796025406.581852,
+    "ast_hash": "46af8d32769835d1a17de1fa3dc8927c",
+    "semantic_hash": ""
+  },
+  "src/tenders/db/search.py": {
+    "mtime": 1796024118.5292866,
+    "seen": 1796025406.581878,
+    "ast_hash": "b6219501d6087142789b3e2ab46a8cf4",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/__init__.py": {
+    "mtime": 1796025033.9551167,
+    "seen": 1796025406.581884,
+    "ast_hash": "b5ddc30dad66963420e50c27a4d6aad4",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/email.py": {
+    "mtime": 1796025033.9567528,
+    "seen": 1796025406.581884,
+    "ast_hash": "e9979043d3ab08d97abafc3be98c0164",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/emails.py": {
+    "mtime": 1796025218.8790934,
+    "seen": 1796025406.5818849,
+    "ast_hash": "66329e333fad273874d235580e4c0f23",
+    "semantic_hash": ""
+  },
+  "src/tenders/profile_form.py": {
+    "mtime": 1796024875.4596794,
+    "seen": 1796025406.581889,
+    "ast_hash": "1b413f11099d5e9cbf4ea7cec1b1fcee",
+    "semantic_hash": ""
+  },
+  "src/tenders/reference/__init__.py": {
+    "mtime": 1796023766.0913055,
+    "seen": 1796025406.581891,
+    "ast_hash": "eb2bee5fc9e4dc563ec4f9fb8263ef15",
+    "semantic_hash": ""
+  },
+  "src/tenders/reference/regions.py": {
+    "mtime": 1796023766.093131,
+    "seen": 1796025406.581891,
+    "ast_hash": "586ccdf01d12bb0f37fda037056b25cb",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/api.py": {
+    "mtime": 1796024162.9876955,
+    "seen": 1796025406.5818949,
+    "ast_hash": "596224620847f7e546e81eb2ca46915c",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/deps.py": {
+    "mtime": 1796024319.4651096,
+    "seen": 1796025406.5818958,
+    "ast_hash": "dabeb6013add58a00977de52733f3545",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/editor.py": {
+    "mtime": 1796024848.352636,
+    "seen": 1796025406.581897,
+    "ast_hash": "7f34fff49416b1b5cd4a6b6bd59a2ca3",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/notifications.py": {
+    "mtime": 1796025211.320751,
+    "seen": 1796025406.581898,
+    "ast_hash": "61cbad0a470710b36acc3829bc04d2e2",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/pages.py": {
+    "mtime": 1796024935.3240495,
+    "seen": 1796025406.581898,
+    "ast_hash": "0e4a049b4447030bfdaa700ebd10a7d8",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/static/htmx-2.0.4.min.js": {
+    "mtime": 1796024072.5052056,
+    "seen": 1796025406.581899,
+    "ast_hash": "19a573773be4ca22570ca2f8543120c5",
+    "semantic_hash": ""
+  },
+  "tests/test_data_layer.py": {
+    "mtime": 1796023901.598169,
+    "seen": 1796025406.581901,
+    "ast_hash": "5a2603ccc239f32cb7728185b8735783",
+    "semantic_hash": ""
+  },
+  "tests/test_editor.py": {
+    "mtime": 1796024881.6559577,
+    "seen": 1796025406.581902,
+    "ast_hash": "c8980ae47eb31580a1e24fa56684e07b",
+    "semantic_hash": ""
+  },
+  "tests/test_marks.py": {
+    "mtime": 1796024962.9076977,
+    "seen": 1796025406.5819032,
+    "ast_hash": "ceac3b973282f5e8ce5a9fc7f372a895",
+    "semantic_hash": ""
+  },
+  "tests/test_notifications.py": {
+    "mtime": 1796025218.8792443,
+    "seen": 1796025406.581904,
+    "ast_hash": "3a1f482742b6c5138a7b605b1a78d2a8",
+    "semantic_hash": ""
+  },
+  "tests/test_site.py": {
+    "mtime": 1796024319.4649558,
+    "seen": 1796025406.5819058,
+    "ast_hash": "d489d9ed6b347e2436316fb1f5a82af2",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/templates/confirm.html": {
+    "mtime": 1796025055.4887846,
+    "seen": 1796025406.5819578,
+    "ast_hash": "c0fe5f99712a88e8b19b767848cb6cd7",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/templates/confirm.txt": {
+    "mtime": 1796025055.4867978,
+    "seen": 1796025406.5819578,
+    "ast_hash": "0ec77c5f8cb709cfe7dd09628e07706a",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/templates/digest.html": {
+    "mtime": 1796025055.4957159,
+    "seen": 1796025406.581959,
+    "ast_hash": "3253fc3568cf85dbb47f92f902be0670",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/templates/digest.txt": {
+    "mtime": 1796025055.4941037,
+    "seen": 1796025406.581959,
+    "ast_hash": "9afbd7cc8294a048382bc7b3427ee351",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/templates/tender.html": {
+    "mtime": 1796025055.4925146,
+    "seen": 1796025406.58196,
+    "ast_hash": "b6cb21f7b9b414f50f883a8364a1b1cd",
+    "semantic_hash": ""
+  },
+  "src/tenders/notify/templates/tender.txt": {
+    "mtime": 1796025055.4907403,
+    "seen": 1796025406.581961,
+    "ast_hash": "cbdb43a8f0a1acbbea87f66b158c2194",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/all_tenders.html": {
+    "mtime": 1796024245.2635324,
+    "seen": 1796025406.5819619,
+    "ast_hash": "1ba08478f43bbe4a258315e93e0003f9",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/dashboard.html": {
+    "mtime": 1796024244.5458202,
+    "seen": 1796025406.581964,
+    "ast_hash": "f80f8961c11b671d26a50cf3c0dfc469",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/notifications.html": {
+    "mtime": 1796025090.2304888,
+    "seen": 1796025406.581964,
+    "ast_hash": "38670e8870afa7ee79f36da021a8ca67",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/partials/filters.html": {
+    "mtime": 1796024848.3529036,
+    "seen": 1796025406.581965,
+    "ast_hash": "e3f8ed11160c5d92833661d85ef6e2e7",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/partials/mark.html": {
+    "mtime": 1796024935.1092515,
+    "seen": 1796025406.581965,
+    "ast_hash": "30bff83023059de44c5150ccdd6a7250",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/partials/preview.html": {
+    "mtime": 1796024458.9841368,
+    "seen": 1796025406.5819662,
+    "ast_hash": "0a5b5cd373df7f4487f87e63425d22d3",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/partials/rescore_status.html": {
+    "mtime": 1796024459.1730943,
+    "seen": 1796025406.5819662,
+    "ast_hash": "d3fffff51d2fc04578b49031efbfeaae",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/partials/results.html": {
+    "mtime": 1796024244.9120634,
+    "seen": 1796025406.581967,
+    "ast_hash": "aecfc873f4861d592ba4b11640504a9d",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/profile_form.html": {
+    "mtime": 1796024910.4103272,
+    "seen": 1796025406.581967,
+    "ast_hash": "3d145f0f65f7f06b93de8d8af386a886",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/profile_tenders.html": {
+    "mtime": 1796024245.0884066,
+    "seen": 1796025406.5819678,
+    "ast_hash": "96b98c3d335c40858be6118563993f22",
+    "semantic_hash": ""
+  },
+  "src/tenders/web/templates/subscription.html": {
+    "mtime": 1796025090.410651,
+    "seen": 1796025406.5819678,
+    "ast_hash": "57aacc3460ab553fbffe0ccd997074db",
+    "semantic_hash": ""
+  }
+}

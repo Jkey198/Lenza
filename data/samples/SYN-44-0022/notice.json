@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "number": "SYN-44-0022",
+  "law": "44-ФЗ",
+  "title": "Капитальный ремонт кровли здания",
+  "description": "демонтаж старого покрытия 1 100 кв. м; устройство нового покрытия",
+  "customer": {
+    "name": "ГБОУ «Гимназия № 5555» (вымышленный)"
+  },
+  "region": {
+    "code": "77",
+    "name": "г. Москва"
+  },
+  "okpd2": [
+    "43.91.19.110"
+  ],
+  "nmck": "7 400 000,00",
+  "currency": "RUB",
+  "published_at": "2026-11-24T09:00:00",
+  "deadline_at": "2026-12-10T09:00:00",
+  "method": "Электронный аукцион",
+  "bid_security": "1%",
+  "contract_security": "5%",
+  "url": null,
+  "documents": [
+    {
+      "name": "Техническое задание.md",
+      "file": "docs/tz.md"
+    },
+    {
+      "name": "Проект контракта.md",
+      "file": "docs/contract.md"
+    },
+    {
+      "name": "Требования к заявке.md",
+      "file": "docs/application.md"
+    }
+  ]
+}

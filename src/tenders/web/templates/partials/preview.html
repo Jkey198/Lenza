@@ -1,0 +1,30 @@
+{% if preview is none %}
+  <h3>Превью</h3>
+  <p class="muted">Исправьте ошибки в форме, чтобы увидеть превью.</p>
+  <ul class="breakdown">{% for field, message in errors.items() %}<li><span>{{ message }}</span></li>{% endfor %}</ul>
+{% else %}
+  <h3>Под фильтр подходит</h3>
+  <div class="stats">
+    <div class="stat"><b>{{ preview.passed | length }}</b><span>из {{ preview.total }} открытых</span></div>
+    <div class="stat"><b>{{ preview.passed_last_week }}</b><span>опубликовано за 7 дней</span></div>
+  </div>
+  {% if preview.no_category %}
+    <div class="banner small">Не заданы ни ОКПД2, ни ключевые слова: профиль пропустит закупки любой тематики.</div>
+  {% endif %}
+  {% if preview.breakdown %}
+    <h3>Почему отсеяны остальные</h3>
+    <ul class="breakdown">
+      {% for label, count in preview.breakdown %}<li><span>{{ label }}</span><b>{{ count }}</b></li>{% endfor %}
+    </ul>
+    <div class="small muted">Одна закупка может не пройти сразу по нескольким правилам.</div>
+  {% endif %}
+  <h3 style="margin-top:14px">Примеры</h3>
+  <ul class="mini">
+    {% for t in preview.sample %}
+      <li><a href="/tenders/{{ t.id }}" target="_blank">{{ t.title | truncate(80) }}</a></li>
+    {% else %}
+      <li class="muted">Ничего не подходит — ослабьте условия.</li>
+    {% endfor %}
+  </ul>
+  <p class="small muted">Это только правила фильтра. После сохранения закупки получат ИИ-оценку 0–100.</p>
+{% endif %}

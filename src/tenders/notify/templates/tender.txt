@@ -1,0 +1,16 @@
+Новая подходящая закупка для «{{ profile.name }}»
+
+{{ score.score }}/100 · {{ tender.title }}
+{{ tender.customer }} · {{ tender.region_name or "регион не указан" }}
+НМЦК: {{ tender.nmck | money }} · подача до {{ tender.deadline_at.strftime("%d.%m.%Y %H:%M") }} · {{ tender.law.value }}
+{% if score.reasons %}
+
+Почему подходит: {{ score.reasons | join("; ") }}
+{% endif %}
+{% if score.red_flags %}
+Красные флаги: {{ score.red_flags | join("; ") }}
+{% endif %}
+
+Карточка и выжимка документации: {{ card_url }}
+
+Отписаться: {{ unsubscribe_url }}
