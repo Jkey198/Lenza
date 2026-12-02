@@ -14,7 +14,7 @@ def run(session, profiles, llm, now):
 
 def test_end_to_end_on_samples(session, profiles, llm, now):
     report = run(session, profiles, llm, now)
-    assert report.fetched == report.new == 34
+    assert report.fetched == report.new == 35
     assert report.failed == 0
 
     stats = {p.profile_id: p for p in report.profiles}

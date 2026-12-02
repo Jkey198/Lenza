@@ -121,3 +121,34 @@ def test_platforms_show_only_relevant(client):
     assert 'id="platform-workspace"' not in page and 'id="platform-b2b-center"' not in page
     assert "Не показаны как нерелевантные профилю" in page
     assert 'id="platform-eis"' in page
+
+
+@pytest.fixture
+def help_client(settings, session_factory, now):
+    from tenders.notify.email import ConsoleSender
+
+    run_once(settings, session_factory, now)
+    sender = ConsoleSender()
+    with TestClient(create_app(settings, session_factory, sender)) as test_client:
+        yield test_client, sender
+
+
+def test_help_request_goes_to_the_team(help_client, settings):
+    client, sender = help_client
+    assert "Нужна помощь специалиста" in client.get(PAGE).text
+    url = f"{BASE}/help?profile=webstudio"
+    data = {"contact": "@founder", "comment": "Подходит ли наш опыт?", "consent": "yes"}
+    response = client.post(url, data=data, headers=HX)
+    assert response.status_code == 200 and "Заявка отправлена команде" in response.text
+    assert len(sender.outbox) == 1
+    email = sender.outbox[0]
+    assert email.to == settings.team_email and "19187" in email.subject
+    assert "Контакт: @founder" in email.text and "Подходит ли наш опыт?" in email.text
+
+
+def test_help_request_needs_contact_and_consent(help_client):
+    client, sender = help_client
+    url = f"{BASE}/help?profile=webstudio"
+    page = client.post(url, data={"contact": "", "comment": "x"}, headers=HX).text
+    assert "Укажите почту или Telegram" in page and "Нужно согласие" in page
+    assert not sender.outbox

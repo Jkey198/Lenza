@@ -204,3 +204,11 @@ textarea.letter { font-family: ui-monospace, Menlo, monospace; font-size: 13px; 
 .docs-list { columns: 2; margin: 10px 0; padding-left: 18px; }
 .tc-action { display: flex; flex-direction: column; gap: 6px; }
 .small-btn { font-size: 13px; padding: 5px 10px; text-align: center; }
+
+/* pricing (tariff hypotheses) */
+.tariffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.tariff h2 { margin-top: 0; }
+.tariff-price b { font-size: 26px; }
+.tariff-features { padding-left: 18px; }
+.tariff-features li { margin: 6px 0; }
+.trust { margin-top: 6px; }

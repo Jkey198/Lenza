@@ -15,7 +15,7 @@
 Сервис не гарантирует допуск или победу и не даёт юридических консультаций: подаёт заявку уполномоченный представитель компании.
 Что прототип не делает — `docs/prototype-limitations.md`.
 
-Данные для демо: 8 реальных закупок (Workspace, B2B-Center/ЕИС, 01.12.2026) и синтетика — см. `docs/demo-data.md`.
+Данные для демо: 8 реальных закупок (Workspace, B2B-Center/ЕИС, 01.12.2026), 2 тестовые и синтетика — см. `docs/demo-data.md`. Что взято из CustDev — `docs/custdev.md`.
 Сценарий тестирования с пользователями — `docs/user-testing.md`.
 
 > Сейчас сервис работает на **синтетических** образцах (`data/samples/`, номера `SYN-…`). Живой источник данных — задача T1.
@@ -27,7 +27,8 @@ uv sync
 export DATABASE_URL=sqlite:///./tenders.db DEMO_TODAY=2026-12-01
 uv run tenders run-once          # загрузка → префильтр → оценка → выжимка → очередь уведомлений
 uv run tenders top webstudio     # лучшие закупки демо-компании в консоли
-uv run tenders eval              # совпадение с разметкой data/samples/labels.csv
+DEMO_TODAY=2026-11-28 uv run tenders eval  # совпадение с разметкой data/samples/labels.csv (на дату синтетики)
+uv run tenders pilot-report      # пилот: минуты от открытия разбора до решения
 uv run uvicorn tenders.web.app:create_app --factory --reload   # http://localhost:8000
 uv run tenders export-labels     # отметки с сайта -> data/labels/site-labels.csv для eval
 uv run tenders seed-profiles     # добавить в БД профили из profiles/*.yaml, которых там нет

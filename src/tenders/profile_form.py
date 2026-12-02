@@ -106,6 +106,9 @@ def profile_to_values(profile: CompanyProfile) -> dict:
         "services": "\n".join(profile.services),
         "technologies": "\n".join(profile.technologies),
         "experience_years": _num(profile.experience_years),
+        "max_contract_value": ""
+        if profile.max_contract_value is None
+        else f"{profile.max_contract_value:f}",
         "portfolio": profile.portfolio,
         # 3. capacity
         "regions": list(profile.regions),
@@ -175,7 +178,7 @@ def parse_profile_form(form, profile_id: str, *, require_name: bool = True) -> P
         )
 
     nmck: dict[str, Decimal | None] = {}
-    for key in ("nmck_min", "nmck_max"):
+    for key in ("nmck_min", "nmck_max", "max_contract_value"):
         nmck[key] = parse_money(values[key]) if values[key] else None
         if values[key] and (nmck[key] is None or nmck[key] < 0):
             errors[key] = "Введите сумму в рублях"
@@ -221,6 +224,7 @@ def parse_profile_form(form, profile_id: str, *, require_name: bool = True) -> P
             services=_lines(values["services"]),
             technologies=_lines(values["technologies"]),
             experience_years=numbers["experience_years"],
+            max_contract_value=nmck["max_contract_value"],
             portfolio=values["portfolio"],
             employees=None if numbers["employees"] is None else int(numbers["employees"]),
             resources=values["resources"],

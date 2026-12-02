@@ -171,3 +171,16 @@ def test_bot_messages_escape_html(session_factory, settings, profiles, now):
     assert digest.count("Карточка и выжимка") == len(items)
     assert "нет" in format_digest([], profile, "http://x", now)
     assert "🔔" in format_profiles(profiles, {"webstudio"})
+
+
+def test_pricing_is_a_labelled_hypothesis(client):
+    page = client.get("/pricing").text
+    for name, price in (
+        ("Basic", "1 490 ₽"),
+        ("AI Pro", "2 990 ₽"),
+        ("Сопровождение заявки", "4 990 ₽"),
+        ("Выход на рынок", "24 990 ₽"),
+    ):
+        assert name in page and price in page
+    assert "не оферта" in page and "пока нет" in page and "есть в прототипе" in page
+    assert 'href="/pricing"' in client.get("/").text

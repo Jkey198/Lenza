@@ -205,3 +205,20 @@ def test_rescore_status_polling(client):
     done = client.get("/profiles/infosec/status").text
     assert "Подборка пересчитана" in done and "every 2s" not in done
     assert client.get("/profiles/nope/status").status_code == 404
+
+
+def test_contract_value_and_stop_words_are_saved(client, session_factory):
+    data = {
+        **VALID,
+        "max_contract_value": "700 000",
+        "stop_words": "поставка компьютер\nобслуживание серверн",
+    }
+    client.post("/profiles/new", data=data)
+    with session_factory() as session:
+        profile = repo.get_profile(session, "ooo-chistyy-dvor")
+    assert profile.max_contract_value == 700_000
+    assert profile.stop_words == ["поставка компьютер", "обслуживание серверн"]
+    page = client.get("/profiles/ooo-chistyy-dvor/edit").text
+    assert "Крупнейший исполненный договор" in page and "Чего не берём" in page
+    bad = client.post("/profiles/new", data={**VALID, "max_contract_value": "много"})
+    assert bad.status_code == 422 and "Введите сумму в рублях" in bad.text

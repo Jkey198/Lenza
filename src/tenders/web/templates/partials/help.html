@@ -1,0 +1,34 @@
+{% set url = "/tenders/" ~ tender.id ~ "/support/help?profile=" ~ profile.id %}
+{% set hv = help_values | default({}) %}
+{% set he = help_errors | default({}) %}
+<div id="help" class="card">
+  <h2>Нужна помощь специалиста с этой заявкой?</h2>
+  {% if help_sent %}
+    <div class="banner ok">Заявка отправлена команде. С вами свяжутся по контакту <b>{{ hv.contact }}</b>.</div>
+    <p class="small muted">Это не автоматическая услуга: в прототипе заявку получает команда проекта и отвечает вручную.</p>
+  {% else %}
+    <p class="small muted">Если хотите подготовить первую заявку вместе с человеком: проверить требования, документы и формы.
+      Заявку получит команда, это не автоматическая услуга. Ориентир по цене — тариф
+      <a href="/pricing#tariff-bid-support">«Сопровождение заявки»</a> (гипотеза для пилота).
+      Расчёт цены и решение об участии остаются за вами.</p>
+    <form method="post" action="{{ url }}" hx-post="{{ url }}" hx-target="#help" hx-swap="outerHTML">
+      <div class="row">
+        <div class="field">
+          <label for="help-contact">Почта или Telegram</label>
+          <input id="help-contact" type="text" name="contact" value="{{ hv.contact }}" placeholder="name@company.ru или @username">
+          {% if he.contact %}<div class="error">{{ he.contact }}</div>{% endif %}
+        </div>
+        <div class="field">
+          <label for="help-comment">С чем нужна помощь</label>
+          <textarea id="help-comment" name="comment" rows="2" placeholder="Например: не уверены, подходит ли наш опыт под требования">{{ hv.comment }}</textarea>
+        </div>
+      </div>
+      <label class="flag"><input type="checkbox" name="consent" value="yes"> Согласен передать контакт команде Tenders для ответа на эту заявку</label>
+      {% if he.consent %}<div class="error">{{ he.consent }}</div>{% endif %}
+      <div class="actions" style="margin-top:8px">
+        <button class="btn primary" type="submit">Отправить заявку команде</button>
+      </div>
+      <p class="small muted">Мы не просим электронную подпись, финансовую отчётность и договоры. Контакт используется только для ответа.</p>
+    </form>
+  {% endif %}
+</div>

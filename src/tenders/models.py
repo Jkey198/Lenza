@@ -117,6 +117,8 @@ class CompanyProfile(BaseModel):
     services: list[str] = Field(default_factory=list)
     technologies: list[str] = Field(default_factory=list)
     experience_years: float | None = Field(default=None, ge=0, le=100)
+    # largest completed contract of similar work: customers often require one "не менее N руб."
+    max_contract_value: Decimal | None = Field(default=None, ge=0)
     portfolio: str = ""
     # capacity
     employees: int | None = Field(default=None, ge=0)
@@ -162,6 +164,7 @@ SUMMARY_FIELDS: dict[str, str] = {
     "requirements": "Требования к участнику",
     "bid_security": "Обеспечение заявки",
     "contract_security": "Обеспечение контракта",
+    "payment": "Условия оплаты",
     "penalties": "Штрафы и неустойки",
     "pitfalls": "Подводные камни",
 }

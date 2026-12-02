@@ -132,8 +132,136 @@ def test_security_and_customer_type_limits(now):
         ("32616647671", "no"),  # industrial software
         ("0372200073126000070", "no"),  # supply of goods
         ("TEST-LIC-01", "no"),  # licence stop factor
+        ("TEST-EXP-01", "no"),  # completed contract smaller than required
     ],
 )
 def test_demo_tenders_for_webstudio(loaded, number, verdict):
     row = repo.get_score(loaded, f"local:{number}", "webstudio")
     assert row.verdict == verdict, row.details["verdict_reason"]
+
+
+CONTRACT_REQ = (
+    "Участник закупки должен подтвердить опыт исполнения одного договора "
+    "на сумму не менее 1 000 000 руб."
+)
+
+
+def test_contract_experience_below_requirement_is_a_stop_factor(now):
+    small = WEBSTUDIO.model_copy(update={"max_contract_value": Decimal(700_000)})
+    result = match(site(requirements=[Requirement(text=CONTRACT_REQ)]), small, [], now)
+    assert result.verdict is Verdict.NO
+    assert result.stop_factors == [
+        "Нет исполненного договора на сумму от 1 000 000 ₽ (крупнейший у компании — 700 000 ₽)"
+    ]
+    check = next(c for c in result.checks if c.requirement.startswith("Опыт: исполненный"))
+    assert (check.result, check.stop) == ("mismatch", True)
+    assert any(e.requirement.startswith("Исполненный договор") for e in result.evidence)
+
+
+def test_contract_experience_enough_or_unknown(now):
+    tender = site(requirements=[Requirement(text=CONTRACT_REQ)])
+    big = WEBSTUDIO.model_copy(update={"max_contract_value": Decimal(1_200_000)})
+    assert match(tender, big, [], now).verdict is Verdict.FIT
+    unknown = match(tender, WEBSTUDIO, [], now)
+    assert unknown.verdict is Verdict.CHECK
+    assert unknown.open_questions == [
+        "Подтвердить опыт: исполненный договор на сумму от 1 000 000 ₽"
+    ]
+
+
+def test_contract_experience_as_share_of_nmck(now):
+    chunk = DocChunk(
+        "Требования.md",
+        "1",
+        "Наличие опыта исполнения одного контракта, цена которого составляет не менее "
+        "20 процентов начальной (максимальной) цены контракта.",
+    )
+    profile = WEBSTUDIO.model_copy(update={"max_contract_value": Decimal(50_000)})
+    result = match(site(nmck=Decimal(350_000)), profile, [chunk], now)
+    assert result.stop_factors == [
+        "Нет исполненного договора на сумму от 70 000 ₽ (крупнейший у компании — 50 000 ₽)"
+    ]
+
+
+def test_contract_experience_goes_to_the_checklist(now):
+    from tenders.support import build_plan
+
+    tender = site(requirements=[Requirement(text=CONTRACT_REQ)])
+    result = match(tender, WEBSTUDIO, [], now)
+    plan = build_plan(tender, WEBSTUDIO, result, now)
+    item = next(i for i in plan.documents if i.id == "contract-experience")
+    assert "1 000 000 ₽" in item.title and item.quote == CONTRACT_REQ
+
+
+def test_payment_delay_and_penalties_are_risks_with_quotes(now):
+    chunks = [
+        DocChunk(
+            "ТЗ.md",
+            "4. Порядок оплаты",
+            "Оплата выполненных работ производится в течение 7 рабочих дней "
+            "с даты подписания документа о приёмке.",
+        ),
+        DocChunk("ТЗ.md", "5. Ответственность", "За просрочку Заказчик начисляет пени."),
+    ]
+    plain = match(site(), WEBSTUDIO, [], now)
+    result = match(site(), WEBSTUDIO, chunks, now)
+    assert result.verdict is plain.verdict is Verdict.FIT  # terms inform, not decide
+    assert (
+        "Оплата в течение 7 раб. дн. после приёмки: до этого расходы на исполнение — "
+        "за счёт компании" in result.risks
+    )
+    assert "В договоре есть штрафы или пени: оцените риск сорвать сроки" in result.risks
+    places = {e.requirement: e.location for e in result.evidence}
+    assert places["Условия оплаты"] == "раздел «4. Порядок оплаты»"
+    assert places["Штрафы и неустойки"] == "раздел «5. Ответственность»"
+
+
+# companies outside IT: no technologies, the kind of work is compared with services
+HVAC = CompanyProfile(
+    id="hvac",
+    name="Климат-сервис",
+    industry="Климатическое оборудование",
+    services=["Монтаж кондиционеров", "Обслуживание кондиционеров", "Поставка кондиционеров"],
+    nmck_min=Decimal(50_000),
+    nmck_max=Decimal(2_000_000),
+    min_days_to_deadline=3,
+    stop_words=["чиллер"],
+)
+TRANSPORT = CompanyProfile(
+    id="cargo",
+    name="ТяжТранс",
+    industry="Грузоперевозки",
+    services=["Перевозка негабаритных грузов", "Перевозка спецтехники"],
+    nmck_min=Decimal(100_000),
+    nmck_max=Decimal(5_000_000),
+    stop_words=["пассажир"],
+)
+
+
+def test_hvac_supply_and_installation_is_not_judged_as_software(now):
+    tender = make_tender(title="Поставка и монтаж кондиционеров в административном здании")
+    result = match(tender, HVAC, [], now)
+    assert result.verdict is Verdict.FIT
+    competence = next(c for c in result.criteria if c.key == "competence")
+    assert competence.status == "ok" and "разработки" not in competence.note
+    assert "Монтаж кондиционеров" in competence.note
+    furniture = match(make_tender(title="Поставка офисной мебели"), HVAC, [], now)
+    assert furniture.verdict is Verdict.NO
+
+
+def test_transport_company_and_noise_from_adjacent_work(now):
+    cargo = make_tender(title="Оказание услуг по перевозке негабаритного оборудования")
+    result = match(cargo, TRANSPORT, [], now)
+    assert result.verdict is Verdict.FIT
+    assert not any("Технологии" in c.note for c in result.criteria)
+    passengers = make_tender(title="Оказание услуг по перевозке пассажиров")
+    assert match(passengers, TRANSPORT, [], now).stop_factors == ["Стоп-слово в предмете: пассажир"]
+
+
+def test_service_stems_ignore_generic_words():
+    from tenders.matching import service_hits
+
+    assert service_hits(["Обслуживание кондиционеров"], "Техническое обслуживание лифтов") == []
+    assert service_hits(
+        ["Обслуживание кондиционеров"], "Обслуживание сплит-систем и кондиционеров"
+    ) == ["Обслуживание кондиционеров"]

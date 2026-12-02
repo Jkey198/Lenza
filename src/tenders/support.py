@@ -220,6 +220,27 @@ def build_plan(
                 url=experience.url,
             )
         )
+    contract = _evidence(result, "Исполненный договор")
+    if contract:
+        has_it = any(
+            c.requirement.startswith("Опыт: исполненный договор") and c.result == "match"
+            for c in result.checks
+        )
+        docs.append(
+            PlanItem(
+                "contract-experience",
+                "document",
+                f"Копии исполненного договора и актов: {contract.requirement.lower()}",
+                "Подойдёт только договор, который подходит под условия закупки: предмет, "
+                "сумма, подписанные акты. Сверьте формулировку требования до расчёта цены."
+                if has_it
+                else "По профилю такого договора нет или сумма не указана. Без него заявку "
+                "могут отклонить: проверьте это до того, как тратить время на расчёт.",
+                source=f"{contract.document}, {contract.location}",
+                quote=contract.quote,
+                url=contract.url,
+            )
+        )
     for check in result.checks:
         if check.requirement.startswith(("Лицензия", "Допуск", "Членство", "Медицинская")):
             hit = _evidence(result, check.requirement)

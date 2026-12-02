@@ -48,7 +48,7 @@ def test_parse_misc():
 
 def test_local_source_reads_all_samples():
     raws = LocalSamplesSource(SAMPLES).fetch_new()
-    assert len(raws) == 34
+    assert len(raws) == 35
     synthetic = [raw for raw in raws if raw.external_id.startswith("SYN")]
     assert len(synthetic) == 25 and all(len(raw.documents) == 3 for raw in synthetic)
     # document paths are relative to the samples root
@@ -58,7 +58,7 @@ def test_local_source_reads_all_samples():
 def test_local_source_since_filter():
     since = datetime(2026, 11, 26, 0, 0, tzinfo=MSK)
     raws = LocalSamplesSource(SAMPLES).fetch_new(since)
-    assert raws and len(raws) < 34
+    assert raws and len(raws) < 35
 
 
 def test_normalize_sample():

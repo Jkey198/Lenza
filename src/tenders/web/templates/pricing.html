@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Тарифы — Tenders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Тарифы</h1>
+    <div class="muted small">Подписка — для поиска и разбора закупок. Помощь специалиста — разово, когда нашлась закупка, в которой вы решили участвовать.</div>
+  </div>
+</div>
+
+<div class="banner">Это гипотеза цен для проверки на пилоте, а не оферта. Оплаты в прототипе нет.
+  Пункты без отметки «есть в прототипе» — план, а не работающая функция.</div>
+
+<div class="tariffs">
+  {% for t in tariffs %}
+    <section class="card tariff" id="tariff-{{ t.id }}">
+      <h2>{{ t.name }}</h2>
+      <div class="tariff-price"><b>{{ rubles(t.price) }}</b> <span class="muted small">{{ "/ мес." if t.period == "мес." else "разовая оплата" }}</span></div>
+      <ul class="tariff-features">
+        {% for f in t.features %}
+          <li>{{ f.text }}
+            {% if f.in_prototype %}<span class="tag ok">есть в прототипе</span>{% else %}<span class="tag">пока нет</span>{% endif %}
+            {% if f.note %}<div class="muted small">{{ f.note }}</div>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Что мы не делаем</h2>
+  <ul>
+    <li>Не просим электронную подпись, финансовую отчётность и договоры с клиентами.</li>
+    <li>Не подаём заявки за компанию: решение, проверку и подачу выполняет её уполномоченный представитель.</li>
+    <li>Не гарантируем допуск к закупке или победу.</li>
+  </ul>
+</div>
+{% endblock %}

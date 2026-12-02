@@ -1,12 +1,15 @@
 """Screen 5 "Сопровождение": participation plan, readiness check, cover letter, outcome."""
 
-from fastapi import APIRouter, Form, HTTPException, Request
+import html
+
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from tenders.config import Settings
 from tenders.db import repo
-from tenders.matching import MatchResult
+from tenders.matching import VERDICT_LABELS, MatchResult
+from tenders.notify.email import Email
 from tenders.platforms import PLATFORMS
 from tenders.support import (
     DISCLAIMER,
@@ -154,3 +157,57 @@ def save_outcome(
             status_code=303,
         )
     return TEMPLATES.TemplateResponse(request, "partials/outcome.html", {**context, "saved": True})
+
+
+@router.post("/tenders/{tender_id}/support/help", response_class=HTMLResponse)
+def request_help(
+    request: Request,
+    tender_id: str,
+    background: BackgroundTasks,
+    session: SessionDep,
+    settings: SettingsDep,
+    profile: str,
+    contact: str = Form(""),
+    comment: str = Form(""),
+    consent: str = Form(""),
+):
+    """Hand the bid over to a person: an email to the team, nothing is stored.
+
+    The prototype has no specialist service; this tests demand for one-off help with a
+    specific bid (all three CustDev interviews preferred it to a monthly subscription).
+    """
+    context = _context(request, session, settings, tender_id, profile)
+    contact, comment = contact.strip()[:200], comment.strip()[:2000]
+    errors = {}
+    if not contact:
+        errors["contact"] = "Укажите почту или Telegram, чтобы с вами связались"
+    if not consent:
+        errors["consent"] = "Нужно согласие на передачу контакта команде"
+    if not errors:
+        tender, company, result = context["tender"], context["profile"], context["result"]
+        lines = [
+            f"Компания: {company.name} ({company.id})",
+            f"Закупка: {tender.number} — {tender.title}",
+            f"Ссылка: {tender.url or 'нет'}",
+            f"Вердикт сервиса: {VERDICT_LABELS[result.verdict]}, балл {result.score}",
+            f"Готовность: {context['ready'].percent}%",
+            f"Контакт: {contact}",
+            f"Комментарий: {comment or '—'}",
+        ]
+        text = "\n".join(lines)
+        email = Email(
+            to=settings.team_email,
+            subject=f"Помощь с заявкой: {tender.number}, {company.name}",
+            text=text,
+            html="<br>".join(html.escape(line) for line in lines),
+        )
+        background.add_task(request.app.state.email_sender.send, email)
+    context.update(
+        help_sent=not errors,
+        help_errors=errors,
+        help_values={"contact": contact, "comment": comment},
+    )
+    if not is_partial(request):
+        status = 200 if not errors else 422
+        return TEMPLATES.TemplateResponse(request, "support.html", context, status_code=status)
+    return TEMPLATES.TemplateResponse(request, "partials/help.html", context)

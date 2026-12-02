@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_starttls: bool = True
+    # where "Нужна помощь специалиста" requests from the support page go
+    team_email: str = "team@localhost"
 
     llm_provider: str = "fake"
     yandex_api_key: str = ""

@@ -103,3 +103,16 @@ def test_fake_summary_on_sample_is_grounded(llm):
             if c.file == summary_item.source.file and c.section == summary_item.source.section
         )
         assert norm(summary_item.quote) in norm(source.text)
+
+
+def test_payment_terms_are_summarized_with_a_quote(llm):
+    chunk = DocChunk(
+        "ТЗ.md",
+        "4. Порядок оплаты",
+        "Оплата выполненных работ производится в течение 7 рабочих дней "
+        "с даты подписания документа о приёмке.",
+    )
+    summary = Summarizer(llm).summarize(make_tender(), [chunk])
+    payment = summary.by_field()["payment"]
+    assert payment and payment[0].source.section == "4. Порядок оплаты"
+    assert "в течение 7 рабочих дней" in payment[0].quote

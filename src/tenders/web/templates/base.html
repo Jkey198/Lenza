@@ -33,6 +33,7 @@
           <a href="/profiles/new" class="{{ 'active' if section == 'profile' }}">Профиль компании</a>
         {% endif %}
         <a href="/tenders" class="{{ 'active' if section == 'all' }}">Все закупки</a>
+        <a href="/pricing" class="{{ 'active' if section == 'pricing' }}">Тарифы</a>
         {% if current %}
           <a href="/profiles/{{ current.id }}/notifications" class="{{ 'active' if section == 'notifications' }}">Уведомления</a>
         {% endif %}

@@ -17,7 +17,8 @@
 docs/data-sources.md (откуда брать данные — ПЕРВЫЙ риск проекта), docs/competitors.md, docs/tasks.md (бэклог), docs/decisions.md,
 docs/profiles.md (профиль = фильтр), docs/cjm.md (карта клиентского пути «как будет»),
 docs/demo-data.md (реальные закупки для защиты), docs/user-testing.md (сценарий тестирования), docs/prototype-audit.md,
-docs/prototype-limitations.md (что прототип не делает — держать на защите).
+docs/prototype-limitations.md (что прототип не делает — держать на защите),
+docs/custdev.md (три смоделированных интервью → что взято в прототип).
 
 ## Контекст команды
 - Мини-проект для команды, MVP за несколько дней. Затем — возможная монетизация (B2B-подписка).
@@ -55,7 +56,8 @@ docs/prototype-limitations.md (что прототип не делает — д�
 - [~] Выжимка документов (LLM): работает на fake-LLM; YandexGPT/GigaChat не проверены с ключами
 - [~] Уведомления: почта с подтверждением, Telegram — SMTP и бот не проверены на реальных сервисах
 - [~] Сценарий тестирования (docs/user-testing.md) готов, прогнан скриптом; тестирования с людьми ещё не было
+- [x] Доработки по CustDev (docs/custdev.md; интервью смоделированы): опыт по сумме договора, оплата и штрафы как риски, «Чего не берём», подбор вне IT по услугам, тарифы `/pricing` (гипотеза), кнопка помощи специалиста, `tenders pilot-report`
 - [ ] Docker compose целиком не запускался; демо (T10)
 
-Проверка: `uv run ruff check . && uv run pytest` (136 тестов), `uv run tenders eval` (на синтетике 28/28).
+Проверка: `uv run ruff check . && uv run pytest` (152 теста), `DEMO_TODAY=2026-11-28 uv run tenders eval` (на синтетике 28/28; без даты образцов сроки подачи истекают и результат падает).
 Демо: `DATABASE_URL=sqlite:///./tenders-demo.db DEMO_TODAY=2026-12-01 uv run uvicorn tenders.web.app:create_app --factory`.

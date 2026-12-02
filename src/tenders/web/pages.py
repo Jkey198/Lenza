@@ -17,6 +17,7 @@ from tenders.matching import CRITERIA, MatchResult
 from tenders.models import NOT_FOUND_TEXT, SUMMARY_FIELDS, CompanyProfile, MarkStatus
 from tenders.pipeline.documents import UnsafeDocumentPath, resolve_document
 from tenders.platforms import PLATFORMS, recommend
+from tenders.pricing import TARIFFS, rubles
 from tenders.support import build_plan
 from tenders.web.deps import (
     COMPANY_COOKIE,
@@ -88,6 +89,14 @@ def home(request: Request, session: SessionDep, settings: SettingsDep):
         )
     context["total_open"] = search_tenders(session, TenderQuery(per_page=1), now).total
     return TEMPLATES.TemplateResponse(request, "home.html", context)
+
+
+@router.get("/pricing", response_class=HTMLResponse)
+def pricing(request: Request):
+    """Tariff hypotheses for the pilot: not an offer, the prototype takes no payments."""
+    return TEMPLATES.TemplateResponse(
+        request, "pricing.html", {"tariffs": TARIFFS, "rubles": rubles, "section": "pricing"}
+    )
 
 
 @router.get("/companies/{profile_id}/select")

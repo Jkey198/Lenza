@@ -9,7 +9,7 @@ from tenders.pipeline.documents import DocChunk
 from tenders.prompts import load_prompt
 from tenders.text import norm
 
-SUMMARY_PROMPT = "summary_v1"
+SUMMARY_PROMPT = "summary_v2"  # v2: "payment" field (CustDev: deferred payment)
 MAX_PROMPT_CHARS = 24000
 MAX_ITEMS_PER_FIELD = 2
 MIN_QUOTE_CHARS = 10
@@ -25,6 +25,9 @@ FIELD_PATTERNS: dict[str, re.Pattern[str]] = {
     ),
     "bid_security": re.compile(r"обеспечени\w* заявк"),
     "contract_security": re.compile(r"обеспечени\w* исполнения (контракта|договора)"),
+    "payment": re.compile(
+        r"порядок оплаты|оплат\w*[^.]{0,60}(производ|осуществл|в течение)|предусмотрен\w* аванс"
+    ),
     "penalties": re.compile(r"штраф|пен[яи]|неустойк"),
     "pitfalls": re.compile(
         r"аванс\w* не предусмотр|без аванс|круглосуточн|за сч[её]т (исполнителя|подрядчика)"

@@ -6,6 +6,7 @@ description: "Небольшая студия: сайты, CRM и веб-при�
 services: ["Сайты", "CRM", "Веб-приложения"]
 technologies: ["Python", "JavaScript", "React"]
 experience_years: 3
+max_contract_value: 700000   # крупнейший исполненный договор (из интервью с IT-студией)
 portfolio: "15 сайтов, 3 CRM, 2 веб-сервиса (ссылки — по запросу)"
 regions: []          # Москва и вся Россия: без ограничения по региону
 remote_ok: true
@@ -18,6 +19,8 @@ licenses: []         # лицензий нет
 min_days_to_deadline: 3
 requires_advance: false
 unacceptable_conditions: []
+# чего не берём: формально тоже IT, но не наша работа (из интервью с IT-студией)
+stop_words: ["поставка компьютер", "обслуживание серверн"]
 constraints:
   max_bid_security_percent: 30
   max_contract_security_percent: 30

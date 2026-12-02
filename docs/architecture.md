@@ -57,6 +57,12 @@ docker-compose.yml, Dockerfile, .env.example, pyproject.toml
 - Прогресс хранится в `participation_plans`: отмеченные пункты, отредактированное письмо, результат и обратная связь (миграция 0004).
 - Страница `/tenders/{id}/support` (`web/support.py`): отметки и письмо через HTMX, OOB-обновление блока готовности.
 
+## Доработки по CustDev (2026-12-02, docs/custdev.md)
+- `matching.py`: требование об опыте по сумме договора (`CONTRACT_SUM`, `CONTRACT_PCT`) → стоп-фактор; оплата после приёмки и штрафы (`PAYMENT_DELAY`, `PENALTY`) → риски; профили без технологий сравниваются по услугам (`service_hits`).
+- Выжимка: поле `payment`, промпт `summary_v2`.
+- `pricing.py` + `GET /pricing` — гипотезы тарифов; `POST /tenders/{id}/support/help` — письмо команде (`TEAM_EMAIL`), без хранения.
+- `pilot.py` + `tenders pilot-report` — минуты от открытия разбора до решения по `tender_marks`.
+
 ## Адаптация 2026-12-01: площадки и объяснимая оценка
 - `matching.py` — оценка соответствия: 6 взвешенных критериев, 3 вердикта, стоп-факторы, подтверждения (цитата + источник). Заменила LLM-оценку в `pipeline/scoring.py`. Пересчитывается при каждом прогоне.
 - `platforms.py` — каталог площадок и правила рекомендаций; выбранные компанией источники хранятся в `profiles.sources`.

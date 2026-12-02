@@ -1,4 +1,4 @@
-"""Command line: `tenders init-db | run-once | eval | top`."""
+"""Command line: `tenders init-db | run-once | eval | top | pilot-report`."""
 
 import argparse
 import logging
@@ -10,6 +10,7 @@ from tenders.config import MSK, get_settings
 from tenders.db import repo
 from tenders.db.base import init_db, make_engine, make_session_factory
 from tenders.evaluation import evaluate_labels, export_labels, load_labels
+from tenders.pilot import pilot_report
 from tenders.services import get_profiles, run_once
 
 
@@ -35,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     top = sub.add_parser("top", help="print best tenders for a profile")
     top.add_argument("profile")
     top.add_argument("-n", type=int, default=10)
+    pilot = sub.add_parser("pilot-report", help="time from opening a tender to the decision")
+    pilot.add_argument("--profile", default=None)
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -70,6 +73,14 @@ def main(argv: list[str] | None = None) -> int:
         with sessions() as session:
             for item in repo.ranked_tenders(session, args.profile, settings.now(), limit=args.n):
                 print(f"{item.score.score:>3}  {item.tender.number}  {item.tender.title[:90]}")
+    elif args.command == "pilot-report":
+        with sessions() as session:
+            for stats in pilot_report(session, args.profile):
+                print(stats.format())
+        print(
+            "Это время работы на сайте, а не замер экономии: сравните его с оценкой компании, "
+            "сколько уходило на закупку без сервиса."
+        )
     return 0
 
 

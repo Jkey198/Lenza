@@ -157,6 +157,22 @@ PORTFOLIO = re.compile(
     r"портфолио|реализованные проекты|примера? подобн|ссылки на работ|примеры работ"
 )
 NO_ADVANCE = re.compile(r"аванс\w* не предусмотр|без аванс")
+# "опыт исполнения договора ... на сумму не менее 1 000 000 руб." (sentence-level search)
+CONTRACT_SUM = re.compile(
+    r"опыт\w*.{0,250}?(?:договор|контракт).{0,200}?не менее\s*(\d[\d\s]*(?:[.,]\d+)?)"
+    r"\s*(млн|тыс|руб|₽)"
+)
+# "... цена которого составляет не менее 20 процентов начальной (максимальной) цены"
+CONTRACT_PCT = re.compile(
+    r"опыт\w*.{0,250}?(?:договор|контракт).{0,200}?не менее\s*(\d+(?:[.,]\d+)?)\s*"
+    r"(?:%|процент).{0,60}?(?:нмц|начальн)"
+)
+MULTIPLIERS = {"млн": Decimal(1_000_000), "тыс": Decimal(1_000)}
+# payment after delivery: the company finances the work until then (transport, HVAC interviews)
+PAYMENT_DELAY = re.compile(
+    r"оплат\w*.{0,120}?в течение (\d+)\s*(рабочих|календарных)?\s*(?:дн|день|дня)"
+)
+PENALTY = re.compile(r"неустойк|штраф|\bпени\b|\bпеня\b")
 
 BLOCKING_GAPS = {
     "budget_conflict": "Бюджет на странице противоречив",
@@ -232,6 +248,38 @@ def detect_technologies(text: str) -> set[str]:
     return found
 
 
+# words that say nothing about the kind of work: "оказание услуг по обслуживанию ..."
+GENERIC_STEMS = {"услуг", "работ", "оказан", "выполнен", "обслуживан", "поставк", "закупк"}
+WORD = re.compile(r"[a-zа-я0-9]+")
+
+
+def _stems(phrase: str) -> list[str]:
+    """Crude Russian stems: drop a two-letter ending, keep at least four letters."""
+    stems = []
+    for word in WORD.findall(norm(phrase)):
+        if len(word) < 4:
+            continue
+        stem = word[: max(4, len(word) - 2)]
+        if not any(stem.startswith(g) or g.startswith(stem) for g in GENERIC_STEMS):
+            stems.append(stem)
+    return stems
+
+
+def service_hits(services: list[str], text: str) -> list[str]:
+    """Company services named in the tender text: at least half of a service's stems.
+
+    Used for companies outside IT (no technologies in the profile): the category and
+    technology dictionaries above describe software work only.
+    """
+    text = norm(text)
+    hits = []
+    for service in services:
+        stems = _stems(service)
+        if stems and 2 * sum(stem in text for stem in stems) >= len(stems):
+            hits.append(service)
+    return hits
+
+
 class _Sources:
     """Search tender requirements and document chunks, remembering where text was found."""
 
@@ -283,6 +331,21 @@ def _days_label(days: float) -> str:
     return f"{max(days, 0):.0f} дн."
 
 
+def _required_contract(src: _Sources, tender: Tender) -> tuple[Decimal, Evidence] | None:
+    """Minimal value of one completed similar contract the customer requires, if stated."""
+    hit = src.find(CONTRACT_SUM, "Исполненный договор")
+    if hit:
+        found = CONTRACT_SUM.search(norm(hit.quote))
+        amount = Decimal(re.sub(r"\s", "", found.group(1)).replace(",", "."))
+        return amount * MULTIPLIERS.get(found.group(2), Decimal(1)), hit
+    hit = src.find(CONTRACT_PCT, "Исполненный договор")
+    if hit and tender.nmck:
+        found = CONTRACT_PCT.search(norm(hit.quote))
+        share = Decimal(found.group(1).replace(",", ".")) / 100
+        return (tender.nmck * share).quantize(Decimal(1)), hit
+    return None
+
+
 def match(
     tender: Tender, profile: CompanyProfile, chunks: list[DocChunk], now: datetime
 ) -> MatchResult:
@@ -321,7 +384,21 @@ def match(
         keyword_ratio = 1.0 if (pre.matched_keywords and pre.matched_okpd2) else 0.8
     services = ", ".join(profile.services) or profile.niche or "не указана"
 
-    if category and own:
+    # companies outside IT describe themselves by services, not by a software stack
+    by_services = bool(profile.services) and not profile.technologies
+    own_hits = (
+        service_hits(profile.services, f"{tender.title} {tender.description}")
+        if by_services
+        else []
+    )
+    if by_services and not keyword_ratio:
+        if own_hits:
+            ratio, status = 1.0, "ok"
+            note = f"Совпадает с услугами компании: {', '.join(own_hits)}"
+        else:
+            ratio, status = 0.0, "fail"
+            note = "Вид работ не похож на услуги компании"
+    elif category and own:
         if category in own:
             ratio, status, note = 1.0, "ok", f"Совпадает со специализацией: {category.lower()}"
         elif own & RELATED.get(category, set()):
@@ -381,7 +458,14 @@ def match(
     own_tech |= {t for t in profile.technologies}
     needed = detect_technologies(src.all_text)
     off_profile = status == "fail"
-    if category in NON_DEVELOPMENT:
+    if by_services:
+        if own_hits:
+            add("competence", 1.0, "ok", f"Работы совпадают с услугами: {', '.join(own_hits)}")
+        elif off_profile:
+            add("competence", 0.0, "fail", "Работы закупки не совпадают с услугами компании")
+        else:
+            add("competence", 0.7, "unknown", "Уточните, входят ли работы закупки в ваши услуги")
+    elif category in NON_DEVELOPMENT:
         add("competence", 0.0, "fail", "Закупка товаров или лицензий, а не разработки")
     elif off_profile and not needed:
         add("competence", 0.0, "fail", "Вид работ не связан с компетенциями компании")
@@ -550,6 +634,44 @@ def match(
                 result="unknown" if have is None else ("match" if have >= required else "mismatch"),
             )
         )
+    contract = _required_contract(src, tender)
+    if contract:
+        required_sum, hit = contract
+        hit.requirement = f"Исполненный договор на сумму от {money(required_sum)}"
+        evidence.append(hit)
+        largest = profile.max_contract_value
+        if largest is None:
+            exp_ratio, exp_status = min(exp_ratio, 0.5), "unknown"
+            exp_notes.append(
+                f"Нужен исполненный договор на сумму от {money(required_sum)} — в профиле не указан"
+            )
+            questions.append(
+                f"Подтвердить опыт: исполненный договор на сумму от {money(required_sum)}"
+            )
+        elif largest >= required_sum:
+            exp_notes.append(
+                f"Нужен договор на сумму от {money(required_sum)} — у компании {money(largest)}"
+            )
+            reasons.append(f"Опыт по сумме договора подтверждается: {money(largest)}")
+        else:
+            exp_ratio, exp_status = 0.0, "fail"
+            exp_notes.append(
+                f"Нужен договор на сумму от {money(required_sum)} — у компании {money(largest)}"
+            )
+            stops.append(
+                f"Нет исполненного договора на сумму от {money(required_sum)} "
+                f"(крупнейший у компании — {money(largest)})"
+            )
+        checks.append(
+            Check(
+                requirement=f"Опыт: исполненный договор на сумму от {money(required_sum)}",
+                profile="не указан" if largest is None else f"крупнейший — {money(largest)}",
+                result="unknown"
+                if largest is None
+                else ("match" if largest >= required_sum else "mismatch"),
+                stop=largest is not None and largest < required_sum,
+            )
+        )
     if portfolio_hit:
         evidence.append(portfolio_hit)
         if profile.portfolio:
@@ -655,6 +777,23 @@ def match(
                 )
             )
 
+    # contract terms worth weighing; they inform, but do not change the verdict
+    terms_risks: list[str] = []
+    payment = src.find(PAYMENT_DELAY, "Условия оплаты")
+    if payment:
+        found = PAYMENT_DELAY.search(norm(payment.quote))
+        kind = {"рабочих": " раб.", "календарных": " календ."}.get(found.group(2) or "", "")
+        after = " после приёмки" if re.search(r"прием|акт", norm(payment.quote)) else ""
+        evidence.append(payment)
+        terms_risks.append(
+            f"Оплата в течение {found.group(1)}{kind} дн.{after}: до этого расходы "
+            "на исполнение — за счёт компании"
+        )
+    penalty = src.find(PENALTY, "Штрафы и неустойки")
+    if penalty:
+        evidence.append(penalty)
+        terms_risks.append("В договоре есть штрафы или пени: оцените риск сорвать сроки")
+
     for gap in tender.gaps:
         if gap in BLOCKING_GAPS and BLOCKING_GAPS[gap] not in questions:
             questions.append(BLOCKING_GAPS[gap])
@@ -682,7 +821,7 @@ def match(
         criteria=criteria,
         checks=checks,
         reasons=reasons[:4] or ["Явных совпадений с профилем немного"],
-        risks=list(dict.fromkeys(stops + risks)),
+        risks=list(dict.fromkeys(stops + risks + terms_risks)),
         stop_factors=stops,
         open_questions=list(dict.fromkeys(questions)),
         evidence=evidence,
