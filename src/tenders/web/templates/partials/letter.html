@@ -1,0 +1,25 @@
+{% set url = "/tenders/" ~ tender.id ~ "/support/letter?profile=" ~ profile.id %}
+<div id="letter" class="card">
+  <h2>Черновик сопроводительного письма</h2>
+  <p class="small muted">Составлен по шаблону из данных профиля и закупки, без выдуманных фактов. В [квадратных скобках] —
+    то, что сервис не знает: заполните сами. Это черновик, а не юридическая экспертиза.</p>
+  <form method="post" action="{{ url }}" hx-post="{{ url }}" hx-target="#letter" hx-swap="outerHTML">
+    <textarea name="letter" rows="18" class="letter">{{ letter }}</textarea>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn primary" type="submit" name="action" value="save">Сохранить черновик</button>
+      <button class="btn" type="button" onclick="navigator.clipboard.writeText(this.form.letter.value); this.textContent='Скопировано'">Скопировать</button>
+      {% if letter_edited %}<button class="btn" type="submit" name="action" value="reset">Вернуть исходный вариант</button>{% endif %}
+      {% if saved %}<span class="small muted">Сохранено</span>{% endif %}
+      {% if letter_edited %}<span class="small muted">Отредактировано вами</span>{% endif %}
+    </div>
+  </form>
+  <div class="hints small">
+    <b>Подсказки по заполнению:</b>
+    <ul>
+      <li>Начните с задачи заказчика, а не с истории компании: покажите, что поняли, что ему нужно.</li>
+      <li>Приведите 1–3 похожих проекта со ссылками — заказчики чаще всего просят именно это.</li>
+      <li>Цену и сроки указывайте конкретно и в рамках бюджета закупки; этапы — с результатом каждого.</li>
+      <li>Для госзакупок письмо обычно не заменяет заявку по форме заказчика — проверьте, нужно ли оно вообще.</li>
+    </ul>
+  </div>
+</div>

@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from tenders.db import repo
 from tenders.db.search import TenderQuery
+from tenders.pipeline.run import ChunkCache
 from tenders.profile_form import (
     DEFAULT_VALUES,
     ProfileForm,
@@ -18,7 +19,14 @@ from tenders.profile_form import (
     slugify,
 )
 from tenders.services import rescore
-from tenders.web.deps import TEMPLATES, SessionDep, SettingsDep, parse_query
+from tenders.web.deps import (
+    COMPANY_COOKIE,
+    TEMPLATES,
+    SessionDep,
+    SettingsDep,
+    parse_query,
+    remember_company,
+)
 
 router = APIRouter()
 
@@ -27,7 +35,7 @@ def _values_from_filters(query: TenderQuery) -> dict:
     """Prefill a new profile from the "all tenders" filters."""
     values = dict(DEFAULT_VALUES)
     if query.q:
-        values["keywords"] = query.q
+        values["services"] = query.q
     values["regions"] = list(query.regions)
     values["laws"] = [law.value for law in query.laws]
     if query.nmck_min is not None:
@@ -41,7 +49,7 @@ def _editor(request: Request, form: ProfileForm, profile_id: str | None, status:
     return TEMPLATES.TemplateResponse(
         request,
         "profile_form.html",
-        {"form": form, "profile_id": profile_id, "section": "profiles"},
+        {"form": form, "profile_id": profile_id, "section": "profile"},
         status_code=status,
     )
 
@@ -65,7 +73,9 @@ async def create_profile(
     repo.save_profile(session, form.profile)
     session.commit()
     tasks.add_task(rescore, settings, request.app.state.sessions, profile_id)
-    return RedirectResponse(f"/profiles/{profile_id}", status_code=303)
+    # onboarding: profile -> recommended platforms -> personal feed
+    response = RedirectResponse(f"/profiles/{profile_id}/platforms", status_code=303)
+    return remember_company(response, profile_id)
 
 
 @router.post("/profiles/preview", response_class=HTMLResponse)
@@ -76,7 +86,9 @@ async def profile_preview(request: Request, session: SessionDep, settings: Setti
             request, "partials/preview.html", {"preview": None, "errors": form.errors}
         )
     now = settings.now()
-    result = preview(form.profile, repo.open_tenders(session, now), now)
+    result = preview(
+        form.profile, repo.open_tenders(session, now), now, ChunkCache(settings.samples_dir)
+    )
     return TEMPLATES.TemplateResponse(
         request, "partials/preview.html", {"preview": result, "errors": {}, "now": now}
     )
@@ -87,7 +99,8 @@ def edit_profile(request: Request, profile_id: str, session: SessionDep):
     profile = repo.get_profile(session, profile_id)
     if profile is None:
         raise HTTPException(404, f"профиль {profile_id} не найден")
-    return _editor(request, ProfileForm(values=profile_to_values(profile)), profile_id)
+    response = _editor(request, ProfileForm(values=profile_to_values(profile)), profile_id)
+    return remember_company(response, profile_id)
 
 
 @router.post("/profiles/{profile_id}/edit", response_class=HTMLResponse)
@@ -109,7 +122,9 @@ async def update_profile(
     session.commit()
     if row.updated_at != before:
         tasks.add_task(rescore, settings, request.app.state.sessions, profile_id)
-    return RedirectResponse(f"/profiles/{profile_id}", status_code=303)
+    return remember_company(
+        RedirectResponse(f"/profiles/{profile_id}", status_code=303), profile_id
+    )
 
 
 @router.post("/profiles/{profile_id}/delete")
@@ -118,7 +133,9 @@ def delete_profile(profile_id: str, session: SessionDep) -> Response:
         raise HTTPException(404, f"профиль {profile_id} не найден")
     repo.delete_profile(session, profile_id)
     session.commit()
-    return RedirectResponse("/", status_code=303)
+    response = RedirectResponse("/", status_code=303)
+    response.delete_cookie(COMPANY_COOKIE)
+    return response
 
 
 @router.get("/profiles/{profile_id}/status", response_class=HTMLResponse)

@@ -12,7 +12,7 @@ from tenders.llm.base import LLMError, LLMProvider
 from tenders.models import CompanyProfile, Tender
 from tenders.pipeline.documents import DocChunk, extract_tender_chunks
 from tenders.pipeline.normalize import NormalizationError, normalize
-from tenders.pipeline.scoring import RelevanceScorer, evaluate_tender
+from tenders.pipeline.scoring import evaluate_tender
 from tenders.pipeline.summarize import Summarizer
 from tenders.sources.base import TenderSource
 
@@ -45,8 +45,8 @@ class PipelineReport:
         ]
         for p in self.profiles:
             lines.append(
-                f"  [{p.profile_id}] прошли префильтр: {p.passed_prefilter}/{p.evaluated}, "
-                f"оценено сейчас: {p.scored_now}, подходят: {p.fit}, "
+                f"  [{p.profile_id}] не исключены: {p.passed_prefilter}/{p.evaluated}, "
+                f"выше порога: {p.fit}, "
                 f"выжимок: {p.summarized}, уведомлений в очереди: {p.enqueued}"
             )
         return "\n".join(lines)
@@ -83,24 +83,18 @@ def process_profile(
     session: Session,
     profile: CompanyProfile,
     tenders: list[Tender],
-    scorer: RelevanceScorer,
     summarizer: Summarizer,
     chunks: ChunkCache,
     now: datetime,
     summary_top_n: int = 10,
 ) -> ProfileReport:
-    """Prefilter + score open tenders for one profile, summarize the top, enqueue notifications."""
+    """Match open tenders to one profile, summarize the best ones, enqueue notifications."""
     stats = ProfileReport(profile.id)
     for tender in tenders:
-        try:
-            row, computed = evaluate_tender(session, tender, profile, now, scorer, chunks)
-        except LLMError as exc:
-            # keep going: one bad reply must not block the rest of the run
-            log.error("scoring %s for %s failed: %s", tender.id, profile.id, exc)
-            continue
+        row = evaluate_tender(session, tender, profile, now, chunks)
         stats.evaluated += 1
         stats.passed_prefilter += row.prefilter_passed
-        stats.scored_now += computed and row.score is not None
+        stats.scored_now += 1
     session.commit()
 
     top = repo.ranked_tenders(
@@ -108,6 +102,8 @@ def process_profile(
     )
     stats.fit = len(top)
     for item in top:
+        if not item.tender.documents:
+            continue  # nothing to summarize: requirements come from the platform page
         if repo.get_summary(session, item.tender.id, summarizer.version):
             continue
         try:
@@ -115,14 +111,14 @@ def process_profile(
         except LLMError as exc:
             log.error("summary for %s failed: %s", item.tender.id, exc)
             continue
-        repo.save_summary(session, item.tender.id, summarizer.version, summary, scorer.llm.name)
+        repo.save_summary(session, item.tender.id, summarizer.version, summary, summarizer.llm.name)
         stats.summarized += 1
     session.commit()
 
     for item in top:
         for sub in repo.subscriptions(session, profile_id=profile.id):
             # only news since subscribing; older matches are visible on the site
-            if repo.to_utc(item.score.created_at) < repo.to_utc(sub.created_at):
+            if item.first_seen and repo.to_utc(item.first_seen) < repo.to_utc(sub.created_at):
                 continue
             stats.enqueued += repo.enqueue_notification(
                 session, sub.channel, sub.target, item.tender.id, profile.id
@@ -145,7 +141,6 @@ def rescore_profile(
         session,
         profile,
         repo.open_tenders(session, now),
-        RelevanceScorer(llm),
         Summarizer(llm),
         ChunkCache(documents_root),
         now,
@@ -167,13 +162,10 @@ def run_pipeline(
 
     tenders = repo.open_tenders(session, now)
     report.open = len(tenders)
-    scorer = RelevanceScorer(llm)
     summarizer = Summarizer(llm)
     chunks = ChunkCache(documents_root)
     for profile in profiles:
         report.profiles.append(
-            process_profile(
-                session, profile, tenders, scorer, summarizer, chunks, now, summary_top_n
-            )
+            process_profile(session, profile, tenders, summarizer, chunks, now, summary_top_n)
         )
     return report

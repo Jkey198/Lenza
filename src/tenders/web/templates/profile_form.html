@@ -1,8 +1,15 @@
 {% extends "base.html" %}
-{% set section = "profiles" %}
-{% block title %}{{ "Настройка профиля" if profile_id else "Новый профиль" }} — Tenders{% endblock %}
+{% block title %}{{ "Профиль компании" if profile_id else "Новый профиль компании" }} — Tenders{% endblock %}
 
 {% macro error(name) %}{% if form.errors.get(name) %}<div class="error">{{ form.errors[name] }}</div>{% endif %}{% endmacro %}
+{% macro text(name, label, placeholder="", hint="") %}
+  <div class="field">
+    <label for="f-{{ name }}">{{ label }}</label>
+    <input id="f-{{ name }}" type="text" name="{{ name }}" value="{{ form.values[name] }}" placeholder="{{ placeholder }}">
+    {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+    {{ error(name) }}
+  </div>
+{% endmacro %}
 {% macro textarea(name, label, hint, placeholder="") %}
   <div class="field">
     <label for="f-{{ name }}">{{ label }}</label>
@@ -11,7 +18,7 @@
     {{ error(name) }}
   </div>
 {% endmacro %}
-{% macro number(name, label, hint="", step="1", placeholder="") %}
+{% macro number(name, label, hint="", placeholder="") %}
   <div class="field">
     <label for="f-{{ name }}">{{ label }}</label>
     <input id="f-{{ name }}" type="text" inputmode="decimal" name="{{ name }}" value="{{ form.values[name] }}" placeholder="{{ placeholder }}">
@@ -19,14 +26,17 @@
     {{ error(name) }}
   </div>
 {% endmacro %}
+{% macro flag(name, label) %}
+  <label class="flag"><input type="checkbox" name="{{ name }}" value="yes" {{ 'checked' if form.values[name] }}> {{ label }}</label>
+{% endmacro %}
 
 {% block content %}
 {% set v = form.values %}
 <div class="page-head">
   <div>
-    <h1>{{ "Настройка профиля" if profile_id else "Новый профиль" }}</h1>
-    <div class="muted small">Профиль — это фильтр компании. Справа сразу видно, сколько открытых закупок под него подходит
-      (считаются только правила, без ИИ). После сохранения закупки получат ИИ-оценку 0–100.</div>
+    <h1>{{ "Профиль компании" if profile_id else "Расскажите о компании" }}</h1>
+    <div class="muted small">По профилю сервис подберёт площадки, оценит каждую закупку и объяснит оценку.
+      Справа — сколько открытых закупок подошло бы уже сейчас.</div>
   </div>
   {% if profile_id %}<div class="actions"><a class="btn" href="/profiles/{{ profile_id }}">← к подборке</a></div>{% endif %}
 </div>
@@ -36,74 +46,99 @@
 <div class="editor">
   <form id="profile-form" class="card" method="post"
         action="{{ '/profiles/' ~ profile_id ~ '/edit' if profile_id else '/profiles/new' }}">
-    <h2>Компания</h2>
-    <div class="field">
-      <label for="f-name">Название</label>
-      <input id="f-name" type="text" name="name" value="{{ v.name }}" placeholder="ООО «Ромашка»" required>
-      {{ error("name") }}
-    </div>
-    <div class="row">
-      <div class="field">
-        <label for="f-niche">Чем занимается</label>
-        <input id="f-niche" type="text" name="niche" value="{{ v.niche }}" placeholder="Клининг, ИБ, разработка ПО…">
-      </div>
-      <div class="field">
-        <label for="f-description">Коротко о компании</label>
-        <input id="f-description" type="text" name="description" value="{{ v.description }}" placeholder="для ИИ-оценки">
-      </div>
-    </div>
 
-    <h2>Категория закупок</h2>
-    <div class="hint" style="margin:-6px 0 10px">Закупка проходит, если совпал код ОКПД2 <b>или</b> ключевое слово: заказчики часто ставят нетипичный код.</div>
-    {{ textarea("okpd2", "Коды ОКПД2 (префиксы)", "По одному на строке: 62.01 совпадёт с 62.01.11.000", "62.01\n81.21.10") }}
-    <div class="row">
-      {{ textarea("keywords", "Ключевые слова", "Пишите основы слов: «уборк», «проникновени». Регистр и «ё» не важны.", "уборк\nклининг") }}
-      {{ textarea("stop_words", "Стоп-слова", "Закупка отсеивается, если слово есть в предмете.", "вывоз снега") }}
-    </div>
+    <section class="block">
+      <h2><span class="num">1</span> Основная информация</h2>
+      {{ text("name", "Название компании", "WebStudio") }}
+      <div class="row">
+        {{ text("industry", "Отрасль", "IT") }}
+        {{ text("niche", "Специализация", "Веб-разработка") }}
+      </div>
+      {{ text("description", "Описание деятельности", "Сайты, CRM и веб-приложения под ключ") }}
+    </section>
 
-    <h2>География и закон</h2>
-    <div class="field">
-      <label>Регионы <span class="muted small">(ничего не выбрано — все регионы)</span></label>
-      <input type="search" placeholder="Найти регион" oninput="filterRegions(this.value)" style="margin-bottom:6px">
-      <div class="region-list" id="region-list">
-        {# selected regions first, so they are visible without scrolling #}
-        {% for selected in (true, false) %}
-          {% for code, name in REGIONS.items() if (code in v.regions) == selected %}
-            <label data-name="{{ name | lower }}"><input type="checkbox" name="regions" value="{{ code }}" {{ 'checked' if selected }}> {{ name }}</label>
+    <section class="block">
+      <h2><span class="num">2</span> Компетенции</h2>
+      <div class="row">
+        {{ textarea("services", "Услуги", "По одной на строке. По ним сервис понимает, какие заказы ваши.", "Сайты\nCRM\nВеб-приложения") }}
+        {{ textarea("technologies", "Технологии", "Сравниваются с технологиями из требований заказчика.", "Python\nJavaScript\nReact") }}
+      </div>
+      <div class="row">
+        {{ number("experience_years", "Опыт, лет", placeholder="3") }}
+        {{ text("portfolio", "Портфолио", "15 сайтов, 3 CRM", "Нужно, если заказчик просит примеры работ") }}
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">3</span> Возможности</h2>
+      <div class="field">
+        <label>География <span class="muted small">(ничего не выбрано — вся Россия)</span></label>
+        <input type="search" placeholder="Найти регион" oninput="filterRegions(this.value)" style="margin-bottom:6px">
+        <div class="region-list" id="region-list">
+          {# selected regions first, so they are visible without scrolling #}
+          {% for selected in (true, false) %}
+            {% for code, name in REGIONS.items() if (code in v.regions) == selected %}
+              <label data-name="{{ name | lower }}"><input type="checkbox" name="regions" value="{{ code }}" {{ 'checked' if selected }}> {{ name }}</label>
+            {% endfor %}
           {% endfor %}
+        </div>
+        {{ flag("remote_ok", "Готовы работать удалённо с заказчиками из других регионов") }}
+      </div>
+      <div class="row">
+        {{ number("nmck_min", "Минимальный бюджет проекта, ₽", placeholder="100 000") }}
+        {{ number("nmck_max", "Максимальный бюджет проекта, ₽", placeholder="1 500 000") }}
+      </div>
+      <div class="row">
+        {{ number("employees", "Количество сотрудников", placeholder="8") }}
+        {{ text("resources", "Доступные ресурсы", "4 разработчика, дизайнер, тестировщик") }}
+      </div>
+      <div class="field">
+        <label>С кем работаете</label>
+        {% for value, label in CUSTOMER_TYPES.items() %}
+          <label class="flag inline"><input type="checkbox" name="customer_types" value="{{ value }}" {{ 'checked' if value in v.customer_types }}> {{ label }}</label>
+        {% endfor %}
+        {{ error("customer_types") }}
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">4</span> Ограничения</h2>
+      {{ textarea("licenses", "Лицензии и сертификаты", "Если в закупке нужна лицензия, которой здесь нет, — это стоп-фактор.", "Лицензия ФСТЭК на ТЗКИ") }}
+      <div class="row">
+        {{ number("max_bid_security_percent", "Обеспечение заявки не больше, %", "Пусто — без ограничения") }}
+        {{ number("max_contract_security_percent", "Обеспечение контракта не больше, %", "Пусто — без ограничения") }}
+      </div>
+      {{ number("min_days_to_deadline", "Минимум дней на подготовку заявки", "Меньше — риск «короткие сроки»") }}
+      <div class="field">
+        <label>Условия оплаты</label>
+        {{ flag("requires_advance", "Работаем только с авансом") }}
+      </div>
+      {{ textarea("unacceptable_conditions", "Неприемлемые условия", "Фразы из требований заказчика, при которых вы не участвуете.", "круглосуточно\nоплата по итогам года") }}
+    </section>
+
+    <details class="block advanced" {{ 'open' if v.okpd2 or v.keywords or v.stop_words or form.errors.get("okpd2") }}>
+      <summary>Дополнительно: фильтр для госзакупок и порог уведомлений</summary>
+      {{ textarea("okpd2", "Коды ОКПД2 (префиксы)", "По одному на строке: 62.01 совпадёт с 62.01.11.000", "62.01") }}
+      <div class="row">
+        {{ textarea("keywords", "Ключевые слова", "Основы слов: «сайт», «crm».", "") }}
+        {{ textarea("stop_words", "Стоп-слова", "Закупка исключается, если слово есть в названии.", "") }}
+      </div>
+      <div class="field">
+        <label>Закон <span class="muted small">(ничего не выбрано — любые)</span></label>
+        {% for value, label in [("44-FZ", "44-ФЗ"), ("223-FZ", "223-ФЗ"), ("commercial", "Коммерческие")] %}
+          <label class="flag inline"><input type="checkbox" name="laws" value="{{ value }}" {{ 'checked' if value in v.laws }}> {{ label }}</label>
         {% endfor %}
       </div>
-    </div>
-    <div class="field">
-      <label>Закон <span class="muted small">(ничего не выбрано — любые)</span></label>
-      {% for value, label in [("44-FZ", "44-ФЗ"), ("223-FZ", "223-ФЗ"), ("commercial", "Коммерческие")] %}
-        <label style="display:inline-block;margin-right:14px;font-weight:400"><input type="checkbox" name="laws" value="{{ value }}" {{ 'checked' if value in v.laws }}> {{ label }}</label>
-      {% endfor %}
-    </div>
-
-    <h2>Деньги и сроки</h2>
-    <div class="row">
-      {{ number("nmck_min", "НМЦК от, ₽", placeholder="100 000") }}
-      {{ number("nmck_max", "НМЦК до, ₽", placeholder="5 000 000") }}
-    </div>
-    <div class="row">
-      {{ number("max_bid_security_percent", "Обеспечение заявки не больше, %", "Пусто — без ограничения") }}
-      {{ number("max_contract_security_percent", "Обеспечение контракта не больше, %", "Пусто — без ограничения") }}
-    </div>
-    {{ number("min_days_to_deadline", "Минимум дней на подготовку заявки") }}
-
-    <h2>Возможности компании</h2>
-    {{ textarea("capabilities", "Лицензии, допуски, опыт, ресурсы", "ИИ сверяет с ними требования из документации. Неподтверждённое требование — красный флаг.", "лицензия ФСТЭК на ТЗКИ\nопыт 10 госконтрактов") }}
-
-    <div class="field">
-      <label for="f-threshold">Порог оценки для выжимки и уведомлений: <output id="threshold-out">{{ v.score_threshold }}</output></label>
-      <input id="f-threshold" type="range" name="score_threshold" min="0" max="100" value="{{ v.score_threshold }}"
-             oninput="document.getElementById('threshold-out').value = this.value" style="width:100%">
-      {{ error("score_threshold") }}
-    </div>
+      {{ textarea("capabilities", "Прочие возможности", "Свободный текст: опыт, допуски, ресурсы.", "") }}
+      <div class="field">
+        <label for="f-threshold">Порог балла для выжимки и уведомлений: <output id="threshold-out">{{ v.score_threshold }}</output></label>
+        <input id="f-threshold" type="range" name="score_threshold" min="0" max="100" value="{{ v.score_threshold }}"
+               oninput="document.getElementById('threshold-out').value = this.value" style="width:100%">
+      </div>
+    </details>
 
     <div class="actions" style="margin-top:8px">
-      <button class="btn primary" type="submit">{{ "Сохранить и пересчитать" if profile_id else "Создать профиль" }}</button>
+      <button class="btn primary" type="submit">{{ "Сохранить" if profile_id else "Сохранить и подобрать площадки" }}</button>
       <a class="btn" href="{{ '/profiles/' ~ profile_id if profile_id else '/' }}">Отмена</a>
     </div>
   </form>
@@ -111,8 +146,8 @@
   <aside id="preview" class="card preview"
          hx-post="/profiles/preview" hx-include="#profile-form" hx-swap="innerHTML"
          hx-trigger="load, change from:#profile-form, keyup delay:600ms from:#profile-form">
-    <h3>Превью</h3>
-    <p class="muted">Считаем, сколько закупок подходит…</p>
+    <h3>Превью подборки</h3>
+    <p class="muted">Считаем…</p>
   </aside>
 </div>
 

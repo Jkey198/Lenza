@@ -62,7 +62,9 @@ def prefilter(tender: Tender, profile: CompanyProfile, now: datetime) -> Prefilt
         reject("nmck_high", f"НМЦК {_fmt_money(tender.nmck)} выше {_fmt_money(profile.nmck_max)}")
 
     days_left = tender.days_to_deadline(now)
-    if days_left < profile.min_days_to_deadline:
+    if days_left is None:
+        notes.append("срок подачи не указан")
+    elif days_left < profile.min_days_to_deadline:
         reject(
             "deadline",
             f"до окончания подачи {max(days_left, 0):.1f} дн., "

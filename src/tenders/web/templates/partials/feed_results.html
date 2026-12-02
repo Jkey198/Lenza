@@ -1,0 +1,68 @@
+{# tender cards (plan 4.3); swapped by HTMX on every filter change #}
+<div id="results">
+  <div class="results-head">
+    <div><b>Найдено: {{ result.total }}</b>
+      {% if result.pages > 1 %}<span class="muted small"> · страница {{ result.page }} из {{ result.pages }}</span>{% endif %}</div>
+    {% if invalid %}<span class="tag flag">Проигнорированы неверные фильтры: {{ invalid | join(", ") }}</span>{% endif %}
+  </div>
+
+  {% for item in result.items %}
+    {% set t = item.tender %}
+    {% set d = item.details %}
+    {% set v = item.score.verdict %}
+    <article class="tender-card {{ v }}">
+      <div class="tc-score">
+        <span class="match {{ v }}">{{ item.score.score }}%</span>
+        <span class="verdict {{ v }}">{{ VERDICT_LABELS[v] }}</span>
+      </div>
+      <div class="tc-body">
+        <h3><a href="/tenders/{{ t.id }}?profile={{ profile.id }}">{{ t.title }}</a></h3>
+        <div class="tc-meta">
+          {% set p = PLATFORMS.get(t.platform) %}
+          {% if p %}<span class="pbadge" style="background:{{ p.color }}">{{ p.badge }}</span> {{ p.name }}{% endif %}
+          · <b>{{ t.price_text or (t.nmck | money) }}</b>
+          · подача до {{ t.deadline_at | dt }} ({{ days_left(t, now) }})
+          {% if t.category %}· {{ t.category }}{% endif %}
+          {% if t.synthetic %}<span class="tag synthetic">{{ "тестовая" if t.number.startswith("TEST") else "синтетика" }}</span>
+          {% else %}<span class="tag real">реальная</span>{% endif %}
+          {% if item.is_new %}<span class="tag new">новая</span>{% endif %}
+          {% if item.mark and item.mark.status %}<span class="tag mark-{{ item.mark.status }}">{{ MARK_LABELS[item.mark.status] }}</span>{% endif %}
+        </div>
+        <div class="tc-cols">
+          <div>
+            <div class="tc-label">{{ "Почему подходит" if v != "no" else "Совпадения" }}</div>
+            <ul>{% for r in item.score.reasons[:3] %}<li>{{ r }}</li>{% endfor %}</ul>
+          </div>
+          <div>
+            <div class="tc-label">{{ "Стоп-фактор" if d.stop_factors else "Что проверить" }}</div>
+            <ul class="risks">
+              {% for r in (d.stop_factors or (item.score.red_flags + d.open_questions | default([])))[:3] %}<li>{{ r }}</li>
+              {% else %}<li class="muted">Явных рисков не найдено</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="tc-action">
+        <a class="btn" href="/tenders/{{ t.id }}?profile={{ profile.id }}">Подробнее</a>
+        {% if v != "no" %}<a class="btn small-btn" href="/tenders/{{ t.id }}/support?profile={{ profile.id }}">План участия</a>{% endif %}
+      </div>
+    </article>
+  {% else %}
+    <div class="card"><p class="muted">Под эти фильтры ничего не подходит. Ослабьте условия, выберите другие площадки
+      или отметьте «Низкое — не подходит», чтобы увидеть отсеянные закупки.</p></div>
+  {% endfor %}
+
+  {% if result.pages > 1 %}
+    <nav class="pagination">
+      {% if result.page > 1 %}
+        {% set url = query_url(base_url, query, page=result.page - 1) %}
+        <a class="btn" href="{{ url }}" hx-get="{{ url }}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true">← Назад</a>
+      {% endif %}
+      <span class="muted small">{{ result.page }} / {{ result.pages }}</span>
+      {% if result.page < result.pages %}
+        {% set url = query_url(base_url, query, page=result.page + 1) %}
+        <a class="btn" href="{{ url }}" hx-get="{{ url }}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true">Дальше →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</div>

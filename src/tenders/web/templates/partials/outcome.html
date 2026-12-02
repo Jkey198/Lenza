@@ -1,0 +1,17 @@
+{% set url = "/tenders/" ~ tender.id ~ "/support/outcome?profile=" ~ profile.id %}
+<div id="outcome" class="card">
+  <h2>Решение и результат</h2>
+  <p class="small muted">Отметьте, чем закончилось участие, и почему — это история решений компании и обратная связь для сервиса.</p>
+  <form method="post" action="{{ url }}" hx-post="{{ url }}" hx-target="#outcome" hx-swap="outerHTML">
+    <div class="actions">
+      {% for value, label in outcomes.items() %}
+        <label class="flag inline"><input type="radio" name="outcome" value="{{ value }}" {{ 'checked' if progress.outcome == value }}> {{ label }}</label>
+      {% endfor %}
+    </div>
+    <textarea name="feedback" rows="3" placeholder="Почему так решили? Что помогло или помешало? Чего не хватило в сервисе?" style="margin-top:8px">{{ progress.feedback }}</textarea>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn primary" type="submit">Сохранить</button>
+      {% if saved %}<span class="small muted">Сохранено</span>{% endif %}
+    </div>
+  </form>
+</div>

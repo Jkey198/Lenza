@@ -3,17 +3,20 @@
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
 from tenders.models import CompanyProfile, Constraints, Law, Tender
 from tenders.pipeline.normalize import parse_money
-from tenders.pipeline.prefilter import REJECTION_LABELS, prefilter
 
 OKPD2_RE = re.compile(r"^\d{2}(\.\d{1,3}){0,3}$")
-PREVIEW_SAMPLE = 10
+PREVIEW_SAMPLE = 8
+
+if TYPE_CHECKING:
+    from tenders.matching import MatchResult
 
 _TRANSLIT = dict(
     zip(
@@ -88,21 +91,42 @@ class ProfileForm:
     profile: CompanyProfile | None = None
 
 
+LIST_FIELDS = ("regions", "laws", "customer_types")
+FLAG_FIELDS = ("remote_ok", "requires_advance")
+
+
 def profile_to_values(profile: CompanyProfile) -> dict:
     return {
+        # 1. main info
         "name": profile.name,
+        "industry": profile.industry,
         "niche": profile.niche,
         "description": profile.description,
+        # 2. competences
+        "services": "\n".join(profile.services),
+        "technologies": "\n".join(profile.technologies),
+        "experience_years": _num(profile.experience_years),
+        "portfolio": profile.portfolio,
+        # 3. capacity
+        "regions": list(profile.regions),
+        "remote_ok": profile.remote_ok,
+        "nmck_min": "" if profile.nmck_min is None else f"{profile.nmck_min:f}",
+        "nmck_max": "" if profile.nmck_max is None else f"{profile.nmck_max:f}",
+        "employees": "" if profile.employees is None else str(profile.employees),
+        "resources": profile.resources,
+        "customer_types": list(profile.customer_types),
+        # 4. limitations
+        "licenses": "\n".join(profile.licenses),
+        "max_bid_security_percent": _num(profile.constraints.max_bid_security_percent),
+        "max_contract_security_percent": _num(profile.constraints.max_contract_security_percent),
+        "min_days_to_deadline": str(profile.min_days_to_deadline),
+        "requires_advance": profile.requires_advance,
+        "unacceptable_conditions": "\n".join(profile.unacceptable_conditions),
+        # advanced: state procurement filter
         "okpd2": "\n".join(profile.okpd2),
         "keywords": "\n".join(profile.keywords),
         "stop_words": "\n".join(profile.stop_words),
-        "regions": list(profile.regions),
         "laws": [law.value for law in profile.laws],
-        "nmck_min": "" if profile.nmck_min is None else f"{profile.nmck_min:f}",
-        "nmck_max": "" if profile.nmck_max is None else f"{profile.nmck_max:f}",
-        "min_days_to_deadline": str(profile.min_days_to_deadline),
-        "max_bid_security_percent": _num(profile.constraints.max_bid_security_percent),
-        "max_contract_security_percent": _num(profile.constraints.max_contract_security_percent),
         "capabilities": "\n".join(profile.capabilities),
         "score_threshold": str(profile.score_threshold),
     }
@@ -128,10 +152,14 @@ def parse_profile_form(form, profile_id: str, *, require_name: bool = True) -> P
 
     The live preview passes require_name=False: filters can be tried before naming.
     """
-    values = {
-        key: (form.getlist(key) if key in ("regions", "laws") else (form.get(key) or "").strip())
-        for key in DEFAULT_VALUES
-    }
+    values: dict = {}
+    for key in DEFAULT_VALUES:
+        if key in LIST_FIELDS:
+            values[key] = form.getlist(key)
+        elif key in FLAG_FIELDS:
+            values[key] = bool(form.get(key))
+        else:
+            values[key] = (form.get(key) or "").strip()
     errors: dict[str, str] = {}
 
     if not values["name"] and require_name:
@@ -160,6 +188,8 @@ def parse_profile_form(form, profile_id: str, *, require_name: bool = True) -> P
         "max_bid_security_percent": (0, 100),
         "max_contract_security_percent": (0, 100),
         "score_threshold": (0, 100),
+        "experience_years": (0, 100),
+        "employees": (0, 100_000),
     }
     for key, (low, high) in limits.items():
         raw = values[key].replace(',', '.')
@@ -174,6 +204,9 @@ def parse_profile_form(form, profile_id: str, *, require_name: bool = True) -> P
         if not low <= numbers[key] <= high:
             errors[key] = f"Допустимо от {low} до {high}"
 
+    if not values["customer_types"]:
+        errors["customer_types"] = "Выберите хотя бы один тип заказчиков"
+
     laws = [law for law in values["laws"] if law in {item.value for item in Law}]
     if errors:
         return ProfileForm(values, errors)
@@ -182,8 +215,20 @@ def parse_profile_form(form, profile_id: str, *, require_name: bool = True) -> P
         profile = CompanyProfile(
             id=profile_id,
             name=values["name"] or "preview",
+            industry=values["industry"],
             niche=values["niche"],
             description=values["description"],
+            services=_lines(values["services"]),
+            technologies=_lines(values["technologies"]),
+            experience_years=numbers["experience_years"],
+            portfolio=values["portfolio"],
+            employees=None if numbers["employees"] is None else int(numbers["employees"]),
+            resources=values["resources"],
+            remote_ok=values["remote_ok"],
+            customer_types=[c for c in values["customer_types"] if c in ("gov", "commercial")],
+            licenses=_lines(values["licenses"]),
+            requires_advance=values["requires_advance"],
+            unacceptable_conditions=_lines(values["unacceptable_conditions"]),
             okpd2=okpd2,
             keywords=_lines(values["keywords"]),
             stop_words=_lines(values["stop_words"]),
@@ -211,31 +256,33 @@ def parse_profile_form(form, profile_id: str, *, require_name: bool = True) -> P
 @dataclass
 class Preview:
     total: int
-    passed: list[Tender]
-    passed_last_week: int
-    breakdown: list[tuple[str, int]]  # (label, count), most common first
+    counts: dict[str, int]  # by verdict
+    best: list[tuple[Tender, "MatchResult"]]
+    stop_reasons: list[tuple[str, int]]  # most common reasons to rule tenders out
     no_category: bool
 
     @property
-    def sample(self) -> list[Tender]:
-        return self.passed[:PREVIEW_SAMPLE]
+    def sample(self) -> list[tuple[Tender, "MatchResult"]]:
+        return self.best[:PREVIEW_SAMPLE]
 
 
-def preview(profile: CompanyProfile, tenders: list[Tender], now: datetime) -> Preview:
-    """Rules-only dry run over open tenders: instant, no LLM calls."""
-    passed: list[Tender] = []
-    codes: Counter[str] = Counter()
-    for tender in tenders:
-        result = prefilter(tender, profile, now)
-        if result.passed:
-            passed.append(tender)
-        else:
-            codes.update(set(result.rejection_codes))
-    week_ago = now - timedelta(days=7)
+def preview(
+    profile: CompanyProfile, tenders: list[Tender], now: datetime, load_chunks=lambda t: []
+) -> Preview:
+    """Dry run of the match model over open tenders with unsaved profile values."""
+    from tenders.matching import match  # local: matching imports this package's siblings
+
+    results = [(t, match(t, profile, load_chunks(t), now)) for t in tenders]
+    counts = Counter(r.verdict.value for _, r in results)
+    reasons: Counter[str] = Counter(r.verdict_reason for _, r in results if r.verdict.value == "no")
+    best = sorted(
+        (item for item in results if item[1].verdict.value != "no"),
+        key=lambda item: (item[1].verdict.value != "fit", -item[1].score),
+    )
     return Preview(
         total=len(tenders),
-        passed=sorted(passed, key=lambda t: t.deadline_at),
-        passed_last_week=sum(1 for t in passed if t.published_at >= week_ago),
-        breakdown=[(REJECTION_LABELS[code], count) for code, count in codes.most_common()],
-        no_category=not (profile.okpd2 or profile.keywords),
+        counts={"fit": counts["fit"], "check": counts["check"], "no": counts["no"]},
+        best=best,
+        stop_reasons=reasons.most_common(4),
+        no_category=not (profile.services or profile.niche or profile.okpd2 or profile.keywords),
     )

@@ -1,0 +1,20 @@
+<div id="readiness" class="card readiness {{ ready.status }}"{% if oob_readiness %} hx-swap-oob="true"{% endif %}>
+  <div class="readiness-head">
+    <div>
+      <h2 style="margin:0">Проверка готовности</h2>
+      <div class="small muted">Выполнено обязательных пунктов: {{ ready.done }} из {{ ready.total }}</div>
+    </div>
+    <div class="readiness-pct">{{ ready.percent }}%</div>
+  </div>
+  <div class="progress"><span style="width:{{ ready.percent }}%"></span></div>
+  {% if ready.blockers %}
+    <div class="banner error small">⛔ Подача не рекомендуется: {{ ready.blockers | join("; ") }}.
+      Сначала устраните стоп-фактор или откажитесь от участия.</div>
+  {% elif ready.status == "ready" %}
+    <div class="banner ok small">Все обязательные пункты отмечены. Перед подачей ещё раз сверьте заявку с документацией заказчика.</div>
+  {% endif %}
+  {% if ready.unverified %}
+    <div class="small"><b>Не проверено вручную ({{ ready.unverified | length }}):</b>
+      {% for item in ready.unverified[:5] %}{{ item.title }}{{ "; " if not loop.last }}{% endfor %}{% if ready.unverified | length > 5 %}…{% endif %}</div>
+  {% endif %}
+</div>

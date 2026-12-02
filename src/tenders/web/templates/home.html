@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Tenders — подбор заказов для вашей компании{% endblock %}
+{% block content %}
+{% if company %}
+  <div class="page-head">
+    <div>
+      <h1>{{ company.name }}</h1>
+      <div class="muted small">{{ company.industry or "Отрасль не указана" }} · {{ company.niche or "специализация не указана" }}
+        {% if stats.updated_at %} · подборка обновлена {{ stats.updated_at.strftime("%d.%m.%Y %H:%M") }} UTC{% endif %}</div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/profiles/{{ company.id }}/edit">Профиль компании</a>
+      <a class="btn primary" href="/profiles/{{ company.id }}">Подходящие тендеры</a>
+    </div>
+  </div>
+
+  {% if not sources %}
+    <div class="banner">Площадки ещё не выбраны: лента показывает закупки со всех источников.
+      <a href="/profiles/{{ company.id }}/platforms">Выбрать площадки</a></div>
+  {% endif %}
+
+  <div class="stat-row">
+    <a class="stat-card" href="/profiles/{{ company.id }}"><b>{{ stats.total }}</b><span>закупок в подборке</span></a>
+    <a class="stat-card fit" href="/profiles/{{ company.id }}?verdicts=fit"><b>{{ stats.fit }}</b><span>подходят</span></a>
+    <a class="stat-card check" href="/profiles/{{ company.id }}?verdicts=check"><b>{{ stats.check }}</b><span>с ограничениями — проверить</span></a>
+    <a class="stat-card" href="/profiles/{{ company.id }}?statuses=new"><b>{{ unseen }}</b><span>ещё не просмотрены</span></a>
+  </div>
+
+  <div class="card">
+    <h2>Лучшие совпадения</h2>
+    {% for item in top %}
+      {% set d = item.details %}
+      <div class="mini-row">
+        <span class="score {{ item.score.score | score_class }}">{{ item.score.score }}</span>
+        <a href="/tenders/{{ item.tender.id }}?profile={{ company.id }}">{{ item.tender.title }}</a>
+        <span class="muted small">{{ PLATFORMS[item.tender.platform].name if item.tender.platform in PLATFORMS }} · {{ item.tender.price_text or (item.tender.nmck | money) }}</span>
+      </div>
+    {% else %}
+      <p class="muted">Подходящих закупок пока нет. Проверьте профиль и выбранные площадки.</p>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="hero card">
+    <h1>Заказы для вашей компании — без ручного поиска</h1>
+    <p>Tenders сначала подбирает площадки, где ищут исполнителей именно с вашими услугами, а затем находит на них закупки
+      и объясняет, почему каждая подходит вам или нет.</p>
+    <ol class="steps">
+      <li><b>Расскажите о компании:</b> услуги, технологии, бюджет, география и ограничения.</li>
+      <li><b>Выберите площадки</b> из рекомендованных под ваш профиль.</li>
+      <li><b>Смотрите ленту</b> «Подобрано для вашей компании»: балл, причины, риски и стоп-факторы.</li>
+    </ol>
+    <a class="btn primary" href="/profiles/new">Создать профиль компании</a>
+    <span class="muted small" style="margin-left:8px">Открытых закупок в базе: {{ total_open }}</span>
+  </div>
+{% endif %}
+
+<div class="card">
+  <h2>{{ "Другие компании" if company else "Демо-компании" }}</h2>
+  <p class="muted small">Входа в прототипе нет: компании общие для всех, браузер запоминает выбранную.</p>
+  <div class="company-list">
+    {% for c in companies if not company or c.id != company.id %}
+      <a class="company-item" href="/companies/{{ c.id }}/select"><b>{{ c.name }}</b>
+        <span class="muted small">{{ c.industry or "" }}{{ " · " if c.industry and c.niche }}{{ c.niche }}</span></a>
+    {% endfor %}
+    <a class="company-item add" href="/profiles/new"><b>+ Новая компания</b></a>
+  </div>
+</div>
+{% endblock %}

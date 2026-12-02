@@ -74,12 +74,8 @@ def evaluate_labels(
             continue
         report.total += 1
         row = repo.get_score(session, f"{label.source}:{label.tender_number}", profile.id)
-        predicted = bool(
-            row
-            and row.prefilter_passed
-            and row.score is not None
-            and row.score >= profile.score_threshold
-        )
+        # "fit" means the "Подходит" verdict: "Проверить" is not a yes yet
+        predicted = bool(row and row.verdict == "fit")
         if predicted == label.fit:
             report.correct += 1
             continue

@@ -19,7 +19,7 @@ def _page(request: Request, session, settings, profile, *, message="", error="",
         "notifications.html",
         {
             "profile": profile,
-            "section": "profiles",
+            "section": "notifications",
             "telegram_link": f"https://t.me/{bot}?start={profile.id}" if bot else None,
             "email_count": email_count,
             "telegram_count": telegram_count,

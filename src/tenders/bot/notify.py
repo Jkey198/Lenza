@@ -19,11 +19,14 @@ def card_url(base_url: str, tender_id: str, profile_id: str) -> str:
 
 def format_tender(item: RankedTender, profile: CompanyProfile, base_url: str, now: datetime) -> str:
     t, s = item.tender, item.score
-    days = max(t.days_to_deadline(now), 0)
+    days = t.days_to_deadline(now)
+    deadline = (
+        "срок не указан" if days is None else f"до {t.deadline_at:%d.%m} ({max(days, 0):.0f} дн.)"
+    )
     lines = [
         f"<b>{s.score}/100</b> · {escape(t.title)}",
         f"{escape(t.customer)} · {escape(t.region_name or '—')}",
-        f"💰 {_money(t)} · ⏳ подача до {t.deadline_at:%d.%m} ({days:.0f} дн.) · {t.law.value}",
+        f"💰 {_money(t)} · ⏳ подача {deadline} · {t.law.value}",
     ]
     if s.reasons:
         lines.append("✅ " + escape("; ".join(s.reasons[:2])))

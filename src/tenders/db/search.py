@@ -7,18 +7,21 @@ from decimal import Decimal
 from enum import StrEnum
 
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
-from tenders.db.repo import row_to_tender, to_utc
+from tenders.db.repo import is_open, row_to_tender, to_utc
 from tenders.db.tables import ScoreRow, TenderMarkRow, TenderRow
 from tenders.models import Law, MarkStatus, PrefilterResult, Tender
 from tenders.text import norm
 
 UNMARKED = "none"
+NEW = "new"  # analysis page never opened
+VIEWED = "viewed"
 
 
 class SortKey(StrEnum):
+    MATCH = "match"  # Подходит -> Проверить -> Не подходит, then by score
     SCORE = "score"
     DEADLINE = "deadline"
     NMCK = "nmck"
@@ -26,7 +29,8 @@ class SortKey(StrEnum):
 
 
 SORT_LABELS: dict[str, str] = {
-    SortKey.SCORE: "по оценке",
+    SortKey.MATCH: "сначала подходящие",
+    SortKey.SCORE: "по баллу",
     SortKey.DEADLINE: "по сроку подачи",
     SortKey.NMCK: "по НМЦК",
     SortKey.PUBLISHED: "сначала новые",
@@ -45,10 +49,15 @@ class TenderQuery(BaseModel):
     max_days_left: int | None = Field(default=None, ge=0, le=365)
     # profile mode
     min_score: int | None = Field(default=None, ge=0, le=100)
-    statuses: list[str] = Field(default_factory=list)  # MarkStatus values + "none"
-    only_new: bool = False
+    # MarkStatus values, "none" (no decision), "new" (not opened yet), "viewed"
+    statuses: list[str] = Field(default_factory=list)
+    verdicts: list[str] = Field(default_factory=list)  # fit / check / no
+    platforms: list[str] = Field(default_factory=list)
+    categories: list[str] = Field(default_factory=list)
+    # "moscow" (77, 50), "regions" (other or unknown), "remote"
+    geo: list[str] = Field(default_factory=list)
     include_rejected: bool = False
-    sort: SortKey = SortKey.SCORE
+    sort: SortKey = SortKey.MATCH
     page: int = Field(default=1, ge=1)
     per_page: int = Field(default=25, ge=1, le=100)
 
@@ -63,6 +72,10 @@ class SearchItem:
     @property
     def prefilter(self) -> PrefilterResult | None:
         return PrefilterResult.model_validate(self.score.prefilter) if self.score else None
+
+    @property
+    def details(self) -> dict:
+        return self.score.details if self.score else {}
 
 
 @dataclass
@@ -83,7 +96,6 @@ def search_tenders(
     now: datetime,
     *,
     profile_id: str | None = None,
-    new_since: datetime | None = None,
 ) -> SearchResult:
     """Open tenders matching `query`; with a profile, joined with its scores and marks."""
     now_utc = to_utc(now)
@@ -104,7 +116,7 @@ def search_tenders(
         )
     else:
         stmt = select(TenderRow)
-    stmt = stmt.where(TenderRow.deadline_at > now_utc, TenderRow.status == "open")
+    stmt = stmt.where(is_open(now), TenderRow.status == "open")
 
     for word in norm(query.q).split():
         stmt = stmt.where(TenderRow.search_text.contains(word, autoescape=True))
@@ -118,6 +130,12 @@ def search_tenders(
         stmt = stmt.where(TenderRow.nmck <= query.nmck_max)
     if query.min_days_left is not None:
         stmt = stmt.where(TenderRow.deadline_at >= now_utc + timedelta(days=query.min_days_left))
+    if query.platforms:
+        stmt = stmt.where(TenderRow.platform.in_(query.platforms))
+    if query.categories:
+        stmt = stmt.where(TenderRow.category.in_(query.categories))
+    if query.geo:
+        stmt = stmt.where(_geo_filter(query.geo))
     if query.max_days_left is not None:
         stmt = stmt.where(TenderRow.deadline_at <= now_utc + timedelta(days=query.max_days_left))
 
@@ -126,9 +144,9 @@ def search_tenders(
             stmt = stmt.where(ScoreRow.prefilter_passed.is_(True))
         if query.min_score is not None:
             stmt = stmt.where(ScoreRow.score >= query.min_score)
+        if query.verdicts:
+            stmt = stmt.where(ScoreRow.verdict.in_(query.verdicts))
         stmt = stmt.where(_status_filter(query.statuses))
-        if query.only_new and new_since is not None:
-            stmt = stmt.where(ScoreRow.created_at > new_since)
 
     total = session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     stmt = stmt.order_by(*_order(query.sort, bool(profile_id)))
@@ -138,18 +156,77 @@ def search_tenders(
     for row in session.execute(stmt).all():
         if profile_id:
             tender_row, score, mark = row
-            is_new = bool(new_since and to_utc(score.created_at) > new_since)
+            is_new = mark is None or mark.viewed_at is None
             items.append(SearchItem(row_to_tender(tender_row), score, mark, is_new))
         else:
             items.append(SearchItem(row_to_tender(row[0])))
     return SearchResult(items, total, query.page, query.per_page)
 
 
+@dataclass
+class FeedStats:
+    total: int
+    fit: int
+    check: int
+    no: int
+    updated_at: datetime | None
+
+
+def feed_stats(
+    session: Session, profile_id: str, now: datetime, platforms: list[str] | None = None
+) -> FeedStats:
+    """Header of "Подобрано для вашей компании": counts by verdict and last update."""
+    stmt = (
+        select(ScoreRow.verdict, func.count(), func.max(ScoreRow.created_at))
+        .join(TenderRow, TenderRow.id == ScoreRow.tender_id)
+        .outerjoin(
+            TenderMarkRow,
+            and_(TenderMarkRow.tender_id == TenderRow.id, TenderMarkRow.profile_id == profile_id),
+        )
+        .where(ScoreRow.profile_id == profile_id, is_open(now), TenderRow.status == "open")
+        .where(_status_filter([]))
+        .group_by(ScoreRow.verdict)
+    )
+    if platforms:
+        stmt = stmt.where(TenderRow.platform.in_(platforms))
+    counts, updated = {}, []
+    for verdict, count, last in session.execute(stmt).all():
+        counts[verdict] = count
+        if last:
+            updated.append(to_utc(last))
+    return FeedStats(
+        total=sum(counts.values()),
+        fit=counts.get("fit", 0),
+        check=counts.get("check", 0),
+        no=counts.get("no", 0),
+        updated_at=max(updated) if updated else None,
+    )
+
+
+def platform_counts(session: Session, now: datetime) -> dict[str, int]:
+    rows = session.execute(
+        select(TenderRow.platform, func.count())
+        .where(is_open(now), TenderRow.status == "open")
+        .group_by(TenderRow.platform)
+    ).all()
+    return {platform: count for platform, count in rows if platform}
+
+
+def open_categories(session: Session, now: datetime) -> list[str]:
+    rows = session.scalars(
+        select(TenderRow.category)
+        .where(is_open(now), TenderRow.category != "")
+        .group_by(TenderRow.category)
+        .order_by(TenderRow.category)
+    )
+    return list(rows)
+
+
 def open_regions(session: Session, now: datetime) -> list[tuple[str, str]]:
     """Regions that currently have open tenders: (code, name) for filter checkboxes."""
     rows = session.execute(
         select(TenderRow.region_code, func.max(TenderRow.region_name))
-        .where(TenderRow.deadline_at > to_utc(now), TenderRow.region_code.is_not(None))
+        .where(is_open(now), TenderRow.region_code.is_not(None))
         .group_by(TenderRow.region_code)
         .order_by(TenderRow.region_code)
     ).all()
@@ -157,28 +234,52 @@ def open_regions(session: Session, now: datetime) -> list[tuple[str, str]]:
 
 
 def _status_filter(statuses: list[str]):
-    """No statuses: everything except "skip". Otherwise exactly the chosen ones."""
+    """No statuses: everything except "skip". Otherwise any of the chosen ones."""
+    not_skipped = or_(TenderMarkRow.status.is_(None), TenderMarkRow.status != MarkStatus.SKIP.value)
     if not statuses:
-        return or_(TenderMarkRow.status.is_(None), TenderMarkRow.status != MarkStatus.SKIP.value)
+        return not_skipped
     conditions = []
     chosen = [s for s in statuses if s in {m.value for m in MarkStatus}]
     if chosen:
         conditions.append(TenderMarkRow.status.in_(chosen))
     if UNMARKED in statuses:
         conditions.append(TenderMarkRow.status.is_(None))
+    if NEW in statuses:
+        conditions.append(and_(TenderMarkRow.viewed_at.is_(None), not_skipped))
+    if VIEWED in statuses:
+        conditions.append(and_(TenderMarkRow.viewed_at.is_not(None), not_skipped))
     return or_(*conditions) if conditions else TenderMarkRow.status.is_(None)
 
 
+MOSCOW = ("77", "50")
+
+
+def _geo_filter(geo: list[str]):
+    conditions = []
+    if "moscow" in geo:
+        conditions.append(TenderRow.region_code.in_(MOSCOW))
+    if "regions" in geo:
+        conditions.append(
+            or_(TenderRow.region_code.is_(None), TenderRow.region_code.not_in(MOSCOW))
+        )
+    if "remote" in geo:
+        conditions.append(TenderRow.remote.is_(True))
+    return or_(*conditions) if conditions else TenderRow.id.is_not(None)
+
+
 def _order(sort: SortKey, with_profile: bool) -> list:
+    if sort is SortKey.MATCH and with_profile:
+        rank = case((ScoreRow.verdict == "fit", 0), (ScoreRow.verdict == "check", 1), else_=2)
+        return [rank, ScoreRow.score.desc().nulls_last(), TenderRow.deadline_at.asc().nulls_last()]
     if sort is SortKey.SCORE and with_profile:
         return [
             ScoreRow.prefilter_passed.desc(),
             ScoreRow.score.desc().nulls_last(),
-            TenderRow.deadline_at.asc(),
+            TenderRow.deadline_at.asc().nulls_last(),
         ]
     if sort is SortKey.DEADLINE:
-        return [TenderRow.deadline_at.asc(), TenderRow.id]
+        return [TenderRow.deadline_at.asc().nulls_last(), TenderRow.id]
     if sort is SortKey.NMCK:
         return [TenderRow.nmck.desc().nulls_last(), TenderRow.id]
-    # PUBLISHED, and SCORE without a profile
+    # PUBLISHED, and MATCH/SCORE without a profile
     return [TenderRow.published_at.desc(), TenderRow.id]

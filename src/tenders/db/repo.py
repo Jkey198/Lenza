@@ -5,13 +5,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from tenders.config import MSK
 from tenders.db.tables import (
     NotificationRow,
+    ParticipationRow,
     ProfileRow,
     ScoreRow,
     SubscriptionRow,
@@ -25,12 +27,14 @@ from tenders.models import (
     Law,
     MarkStatus,
     PrefilterResult,
-    RelevanceScore,
     Summary,
     Tender,
 )
 from tenders.profiles import load_profiles
 from tenders.text import norm
+
+if TYPE_CHECKING:
+    from tenders.matching import MatchResult
 
 
 def to_utc(value: datetime) -> datetime:
@@ -59,7 +63,7 @@ def upsert_tender(session: Session, tender: Tender, raw: dict | None = None) -> 
     row.nmck = tender.nmck
     row.currency = tender.currency
     row.published_at = to_utc(tender.published_at)
-    row.deadline_at = to_utc(tender.deadline_at)
+    row.deadline_at = to_utc(tender.deadline_at) if tender.deadline_at else None
     row.method = tender.method
     row.bid_security_percent = tender.bid_security_percent
     row.contract_security_percent = tender.contract_security_percent
@@ -68,6 +72,17 @@ def upsert_tender(session: Session, tender: Tender, raw: dict | None = None) -> 
     row.status = tender.status
     row.synthetic = tender.synthetic
     row.raw = raw or {}
+    row.platform = tender.platform
+    row.category = tender.category
+    row.remote = tender.remote
+    row.extra = {
+        "price_min": None if tender.price_min is None else str(tender.price_min),
+        "price_text": tender.price_text,
+        "requirements": [r.model_dump() for r in tender.requirements],
+        "warnings": tender.warnings,
+        "gaps": tender.gaps,
+        "source_note": tender.source_note,
+    }
     row.search_text = tender_search_text(tender)
     return is_new
 
@@ -79,7 +94,13 @@ def tender_search_text(tender: Tender) -> str:
     )
 
 
+def is_open(now: datetime):
+    """SQL condition: still accepting bids (no stated deadline counts as open)."""
+    return or_(TenderRow.deadline_at.is_(None), TenderRow.deadline_at > to_utc(now))
+
+
 def row_to_tender(row: TenderRow) -> Tender:
+    extra = row.extra or {}
     return Tender(
         source=row.source,
         number=row.number,
@@ -94,7 +115,7 @@ def row_to_tender(row: TenderRow) -> Tender:
         currency=row.currency,
         # stored in UTC, shown in Moscow time like on the EIS
         published_at=to_utc(row.published_at).astimezone(MSK),
-        deadline_at=to_utc(row.deadline_at).astimezone(MSK),
+        deadline_at=to_utc(row.deadline_at).astimezone(MSK) if row.deadline_at else None,
         method=row.method,
         bid_security_percent=row.bid_security_percent,
         contract_security_percent=row.contract_security_percent,
@@ -102,6 +123,15 @@ def row_to_tender(row: TenderRow) -> Tender:
         documents=[DocumentRef(**doc) for doc in row.documents or []],
         status=row.status,
         synthetic=row.synthetic,
+        platform=row.platform or "",
+        category=row.category or "",
+        price_min=extra.get("price_min"),
+        price_text=extra.get("price_text", ""),
+        remote=row.remote,
+        requirements=extra.get("requirements", []),
+        warnings=extra.get("warnings", []),
+        gaps=extra.get("gaps", []),
+        source_note=extra.get("source_note", ""),
     )
 
 
@@ -114,7 +144,7 @@ def open_tenders(session: Session, now: datetime) -> list[Tender]:
     """Tenders still accepting bids."""
     rows = session.scalars(
         select(TenderRow)
-        .where(TenderRow.deadline_at > to_utc(now), TenderRow.status == "open")
+        .where(is_open(now), TenderRow.status == "open")
         .order_by(TenderRow.published_at.desc())
     )
     return [row_to_tender(row) for row in rows]
@@ -129,29 +159,35 @@ def get_score(session: Session, tender_id: str, profile_id: str) -> ScoreRow | N
     )
 
 
-def save_score(
+def save_match(
     session: Session,
     *,
     tender_id: str,
     profile_id: str,
     profile_hash: str,
-    prompt_version: str,
-    prefilter: PrefilterResult,
-    score: RelevanceScore | None,
-    provider: str | None,
+    result: "MatchResult",
 ) -> ScoreRow:
+    """Store the explainable match; `prefilter_passed` means "not ruled out"."""
+    from tenders.matching import Verdict
+
     row = get_score(session, tender_id, profile_id)
     if row is None:
         row = ScoreRow(tender_id=tender_id, profile_id=profile_id)
         session.add(row)
+    ruled_out = result.verdict == Verdict.NO
     row.profile_hash = profile_hash
-    row.prompt_version = prompt_version
-    row.prefilter_passed = prefilter.passed
-    row.prefilter = prefilter.model_dump()
-    row.score = score.score if score else None
-    row.reasons = score.reasons if score else []
-    row.red_flags = score.red_flags if score else []
-    row.provider = provider
+    row.prompt_version = result.version
+    row.prefilter_passed = not ruled_out
+    row.prefilter = PrefilterResult(
+        passed=not ruled_out,
+        rejections=(result.stop_factors or [result.verdict_reason]) if ruled_out else [],
+    ).model_dump()
+    row.score = result.score
+    row.verdict = result.verdict.value
+    row.details = result.model_dump(mode="json")
+    row.reasons = result.reasons
+    row.red_flags = result.risks
+    row.provider = "rules"
     row.created_at = datetime.now(UTC)
     return row
 
@@ -160,6 +196,8 @@ def save_score(
 class RankedTender:
     tender: Tender
     score: ScoreRow
+    # when the tender first appeared in our DB: "new since you subscribed"
+    first_seen: datetime | None = None
 
     @property
     def prefilter(self) -> PrefilterResult:
@@ -179,7 +217,7 @@ def ranked_tenders(
     query = (
         select(TenderRow, ScoreRow)
         .join(ScoreRow, ScoreRow.tender_id == TenderRow.id)
-        .where(ScoreRow.profile_id == profile_id, TenderRow.deadline_at > to_utc(now))
+        .where(ScoreRow.profile_id == profile_id, is_open(now))
     )
     if not include_rejected:
         query = query.where(ScoreRow.prefilter_passed.is_(True))
@@ -188,11 +226,13 @@ def ranked_tenders(
     query = query.order_by(
         ScoreRow.prefilter_passed.desc(),
         ScoreRow.score.desc().nulls_last(),
-        TenderRow.deadline_at.asc(),
+        TenderRow.deadline_at.asc().nulls_last(),
     )
     if limit is not None:
         query = query.limit(limit)
-    return [RankedTender(row_to_tender(t), s) for t, s in session.execute(query).all()]
+    return [
+        RankedTender(row_to_tender(t), s, t.created_at) for t, s in session.execute(query).all()
+    ]
 
 
 # --- summaries -----------------------------------------------------------------------------
@@ -270,7 +310,7 @@ def save_profile(
 
 def delete_profile(session: Session, profile_id: str) -> None:
     """Remove a profile with everything derived from it (scores, marks, subscriptions)."""
-    for table in (ScoreRow, TenderMarkRow, SubscriptionRow, NotificationRow):
+    for table in (ScoreRow, TenderMarkRow, SubscriptionRow, NotificationRow, ParticipationRow):
         session.execute(delete(table).where(table.profile_id == profile_id))
     session.execute(delete(ProfileRow).where(ProfileRow.id == profile_id))
 
@@ -285,6 +325,23 @@ def seed_profiles(session: Session, directory: Path, *, only_if_empty: bool = Tr
             save_profile(session, profile)
             added += 1
     return added
+
+
+def get_sources(session: Session, profile_id: str) -> list[str]:
+    row = session.get(ProfileRow, profile_id)
+    return list(row.sources or []) if row else []
+
+
+def set_source(session: Session, profile_id: str, platform_id: str, selected: bool) -> list[str]:
+    """Add or remove a platform in the company's own sources ("Мои площадки")."""
+    row = session.get(ProfileRow, profile_id)
+    if row is None:
+        return []
+    sources = [s for s in (row.sources or []) if s != platform_id]
+    if selected:
+        sources.append(platform_id)
+    row.sources = sources  # new list: JSON columns track reassignment, not mutation
+    return sources
 
 
 def mark_rescored(session: Session, profile_id: str) -> None:
@@ -325,10 +382,10 @@ def set_mark(
     status: MarkStatus | None,
     note: str | None = None,
 ) -> TenderMarkRow | None:
-    """Set or clear a mark; a mark without status and note is deleted."""
+    """Set or clear a decision; an empty mark (no status, note or view) is deleted."""
     row = get_mark(session, tender_id, profile_id)
     note = (note if note is not None else (row.note if row else "")).strip()
-    if status is None and not note:
+    if status is None and not note and not (row and row.viewed_at):
         if row:
             session.delete(row)
         return None
@@ -341,12 +398,51 @@ def set_mark(
     return row
 
 
+def mark_viewed(session: Session, tender_id: str, profile_id: str) -> None:
+    """First opening of the analysis page: the tender stops being "new"."""
+    row = get_mark(session, tender_id, profile_id)
+    if row is None:
+        row = TenderMarkRow(tender_id=tender_id, profile_id=profile_id, note="")
+        session.add(row)
+    if row.viewed_at is None:
+        row.viewed_at = datetime.now(UTC)
+
+
 def marks_for_profile(session: Session, profile_id: str) -> Sequence[TenderMarkRow]:
     return session.scalars(
         select(TenderMarkRow)
         .where(TenderMarkRow.profile_id == profile_id)
         .order_by(TenderMarkRow.tender_id)
     ).all()
+
+
+# --- participation support --------------------------------------------------------------
+
+
+def get_participation(session: Session, tender_id: str, profile_id: str) -> ParticipationRow:
+    """Progress of preparing a bid; created empty on first access."""
+    row = session.scalar(
+        select(ParticipationRow).where(
+            ParticipationRow.tender_id == tender_id, ParticipationRow.profile_id == profile_id
+        )
+    )
+    if row is None:
+        row = ParticipationRow(tender_id=tender_id, profile_id=profile_id, done=[], feedback="")
+        session.add(row)
+        session.flush()
+    return row
+
+
+def toggle_plan_item(
+    session: Session, tender_id: str, profile_id: str, item_id: str, done: bool
+) -> ParticipationRow:
+    row = get_participation(session, tender_id, profile_id)
+    items = [i for i in (row.done or []) if i != item_id]
+    if done:
+        items.append(item_id)
+    row.done = items  # new list: JSON columns track reassignment, not mutation
+    row.updated_at = datetime.now(UTC)
+    return row
 
 
 # --- subscriptions and notifications -------------------------------------------------------

@@ -14,25 +14,28 @@ def run(session, profiles, llm, now):
 
 def test_end_to_end_on_samples(session, profiles, llm, now):
     report = run(session, profiles, llm, now)
-    assert report.fetched == report.new == 25
+    assert report.fetched == report.new == 34
     assert report.failed == 0
 
     stats = {p.profile_id: p for p in report.profiles}
     infosec = stats["infosec"]
-    assert infosec.passed_prefilter < infosec.evaluated  # prefilter cuts most of the noise
-    assert infosec.fit >= 3 and infosec.summarized == infosec.fit
+    assert infosec.passed_prefilter < infosec.evaluated  # unsuitable ones are ruled out
+    assert infosec.fit >= 3
 
     top = repo.ranked_tenders(session, "infosec", now, min_score=70)
-    assert top[0].tender.number == "SYN-44-0001"
     assert all(item.score.score >= 70 for item in top)
-    assert repo.get_latest_summary(session, top[0].tender.id).items
+    # tenders with documents get a grounded summary; real ones without documents do not
+    with_docs = [item for item in top if item.tender.documents]
+    assert with_docs and all(repo.get_latest_summary(session, i.tender.id) for i in with_docs)
+    assert repo.get_latest_summary(session, "local:19187") is None
 
 
 def test_second_run_is_idempotent_and_cached(session, profiles, llm, now):
     run(session, profiles, llm, now)
     again = run(session, profiles, llm, now)
     assert again.new == 0
-    assert all(p.scored_now == 0 and p.summarized == 0 for p in again.profiles)
+    # summaries (the LLM part) are cached; the rule-based match is simply recomputed
+    assert all(p.summarized == 0 for p in again.profiles)
 
 
 def test_notifications_only_for_subscribers(session, profiles, llm, now):

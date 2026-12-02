@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Мои площадки — {{ profile.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Рекомендованные площадки</h1>
+    <div class="muted small">Подобраны по профилю «{{ profile.name }}»: услуги, тип заказчиков, бюджет и география.
+      Добавьте площадки в свои источники — лента покажет закупки с них.</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/profiles/{{ profile.id }}/edit">Изменить профиль</a>
+    <a class="btn primary" href="/profiles/{{ profile.id }}">Открыть ленту</a>
+  </div>
+</div>
+
+{% include "partials/sources_summary.html" %}
+
+{# only sources relevant to this profile are shown (plan: no irrelevant recommendations) #}
+{% for level, title in [("recommended", "Рекомендуем"), ("possible", "Могут подойти")] %}
+  {% set group = recommendations | selectattr("level", "equalto", level) | list %}
+  {% if group %}
+    <h2 class="group-title">{{ title }}</h2>
+    <div class="platform-grid">
+      {% for rec in group %}{% include "partials/platform_card.html" %}{% endfor %}
+    </div>
+  {% endif %}
+{% endfor %}
+
+{% set hidden = recommendations | selectattr("level", "equalto", "other") | list %}
+{% if hidden %}
+  <p class="muted small">Не показаны как нерелевантные профилю: {% for rec in hidden %}{{ rec.platform.name }}{{ ", " if not loop.last }}{% endfor %}.
+    Измените профиль, если они вам нужны.</p>
+{% endif %}
+<p class="muted small">Прототип не подключается к площадкам технически: каталог содержит описание и ссылки,
+  а закупки в ленте занесены вручную с публичных страниц или синтетические. Вместо логотипов — буквенные значки.</p>
+{% endblock %}

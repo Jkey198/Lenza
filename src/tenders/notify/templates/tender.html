@@ -5,7 +5,7 @@
     {{ tender.title }}
   </h2>
   <p style="margin:0">{{ tender.customer }} · {{ tender.region_name or "регион не указан" }}</p>
-  <p style="margin:0">НМЦК: <b>{{ tender.nmck | money }}</b> · подача до {{ tender.deadline_at.strftime("%d.%m.%Y %H:%M") }} · {{ tender.law.value }}</p>
+  <p style="margin:0">НМЦК: <b>{{ tender.nmck | money }}</b> · подача до {{ tender.deadline_at.strftime("%d.%m.%Y %H:%M") if tender.deadline_at else "не указан" }} · {{ tender.law.value }}</p>
   {% if score.reasons %}<p style="color:#13804b">✅ {{ score.reasons | join("; ") }}</p>{% endif %}
   {% if score.red_flags %}<p style="color:#b3261e">⚠️ {{ score.red_flags | join("; ") }}</p>{% endif %}
   <p><a href="{{ card_url }}" style="background:#2f5bea;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Карточка и выжимка</a></p>

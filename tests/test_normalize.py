@@ -48,16 +48,17 @@ def test_parse_misc():
 
 def test_local_source_reads_all_samples():
     raws = LocalSamplesSource(SAMPLES).fetch_new()
-    assert len(raws) == 25
-    assert all(len(raw.documents) == 3 for raw in raws)
+    assert len(raws) == 34
+    synthetic = [raw for raw in raws if raw.external_id.startswith("SYN")]
+    assert len(synthetic) == 25 and all(len(raw.documents) == 3 for raw in synthetic)
     # document paths are relative to the samples root
-    assert raws[0].documents[0]["path"].count('/') == 2
+    assert synthetic[0].documents[0]["path"].count('/') == 2
 
 
 def test_local_source_since_filter():
     since = datetime(2026, 11, 26, 0, 0, tzinfo=MSK)
     raws = LocalSamplesSource(SAMPLES).fetch_new(since)
-    assert raws and len(raws) < 25
+    assert raws and len(raws) < 34
 
 
 def test_normalize_sample():
@@ -74,3 +75,23 @@ def test_normalize_sample():
 def test_normalize_missing_field():
     with pytest.raises(NormalizationError):
         normalize(RawTender(source="x", external_id="1", payload={"number": "1"}))
+
+
+def test_normalize_real_tender_without_deadline():
+    raw = next(r for r in LocalSamplesSource(SAMPLES).fetch_new() if r.external_id == "32616648858")
+    tender = normalize(raw)
+    assert tender.deadline_at is None and tender.days_to_deadline(datetime.now(MSK)) is None
+    assert tender.platform == "b2b-center" and not tender.synthetic
+    assert tender.url.startswith("https://www.b2b-center.ru/")
+    assert "requirements_not_loaded" in tender.gaps
+
+
+def test_real_tenders_keep_their_sources():
+    for raw in LocalSamplesSource(SAMPLES).fetch_new():
+        tender = normalize(raw)
+        if tender.synthetic:
+            continue
+        # every real tender links to the original page and says when it was taken
+        assert tender.url and tender.url.startswith("https://")
+        assert "01.12.2026" in tender.source_note
+        assert tender.price_text and tender.platform

@@ -2,7 +2,7 @@
 
 {% for item in items %}
 {{ item.score.score }}/100 · {{ item.tender.title }}
-  НМЦК {{ item.tender.nmck | money }}, подача до {{ item.tender.deadline_at.strftime("%d.%m") }}
+  НМЦК {{ item.tender.nmck | money }}, подача до {{ item.tender.deadline_at.strftime("%d.%m") if item.tender.deadline_at else "не указан" }}
   {{ base_url }}/tenders/{{ item.tender.id }}?profile={{ profile.id }}
 
 {% endfor %}

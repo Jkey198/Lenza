@@ -1,0 +1,65 @@
+{# feed filters (plan 4.2); every change swaps #results via HTMX #}
+<form id="filters" class="card filters" method="get" action="{{ base_url }}"
+      hx-get="{{ base_url }}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="change, submit, keyup changed delay:500ms from:#f-q"
+      hx-on:htmx:config-request="dropEmptyParams(event)">
+
+  <label for="f-q">Поиск</label>
+  <input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="название, заказчик, номер">
+
+  <fieldset>
+    <legend>Источник</legend>
+    {% for pid, p in PLATFORMS.items() %}
+      <label class="check"><input type="checkbox" name="platforms" value="{{ pid }}" {{ 'checked' if pid in query.platforms }}>
+        {{ p.name }}{% if pid in sources %} <span class="muted small">· мой</span>{% endif %}</label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Соответствие</legend>
+    {% for value, label in [("fit", "Высокое — подходит"), ("check", "Среднее — проверить"), ("no", "Низкое — не подходит")] %}
+      <label class="check"><input type="checkbox" name="verdicts" value="{{ value }}" {{ 'checked' if value in query.verdicts }}>
+        <span class="verdict-dot {{ value }}"></span>{{ label }}</label>
+    {% endfor %}
+    <div class="small muted">Ничего не выбрано — все, кроме «не подходит».</div>
+  </fieldset>
+
+  <label>Бюджет, ₽</label>
+  <div class="row2">
+    <input type="text" inputmode="numeric" name="nmck_min" placeholder="от" value="{{ query.nmck_min if query.nmck_min is not none }}">
+    <input type="text" inputmode="numeric" name="nmck_max" placeholder="до" value="{{ query.nmck_max if query.nmck_max is not none }}">
+  </div>
+
+  <fieldset>
+    <legend>Специализация</legend>
+    {% for cat in categories %}
+      <label class="check"><input type="checkbox" name="categories" value="{{ cat }}" {{ 'checked' if cat in query.categories }}> {{ cat }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Статус</legend>
+    {% for value, label in status_labels.items() %}
+      <label class="check"><input type="checkbox" name="statuses" value="{{ value }}" {{ 'checked' if value in query.statuses }}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Регион</legend>
+    {% for value, label in geo_labels.items() %}
+      <label class="check"><input type="checkbox" name="geo" value="{{ value }}" {{ 'checked' if value in query.geo }}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <label for="f-sort">Сортировка</label>
+  <select id="f-sort" name="sort">
+    {% for value, label in SORT_LABELS.items() %}
+      <option value="{{ value }}" {{ 'selected' if query.sort == value }}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <div class="buttons">
+    <button class="btn primary" type="submit">Применить</button>
+    <a class="small" href="{{ base_url }}">Сбросить</a>
+  </div>
+</form>

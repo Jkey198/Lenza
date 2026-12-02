@@ -1,0 +1,30 @@
+{% set p = rec.platform %}
+{% set selected = p.id in sources %}
+<article id="platform-{{ p.id }}" class="card platform-card {{ 'selected' if selected }}">
+  <div class="pc-head">
+    <span class="logo" style="background:{{ p.color }}">{{ p.badge }}</span>
+    <div>
+      <h3>{{ p.name }}</h3>
+      <div class="muted small">{{ p.kind }} · {{ p.specialization }}</div>
+    </div>
+    <span class="fit-score {{ rec.level }}" title="Насколько площадка подходит профилю">{{ rec.score }}</span>
+  </div>
+  <p class="small">{{ p.description }}</p>
+  {% if rec.reasons %}
+    <div class="tc-label">Почему подходит вашей компании</div>
+    <ul class="small">{% for r in rec.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% else %}
+    <p class="small muted">По профилю явных причин рекомендовать эту площадку нет.</p>
+  {% endif %}
+  <div class="pc-foot">
+    <form method="post" action="/profiles/{{ profile.id }}/sources/{{ p.id }}"
+          hx-post="/profiles/{{ profile.id }}/sources/{{ p.id }}" hx-target="#platform-{{ p.id }}" hx-swap="outerHTML">
+      <input type="hidden" name="selected" value="{{ 'false' if selected else 'true' }}">
+      <button class="btn {{ 'on' if selected else 'primary' }}" type="submit">
+        {{ "✓ В моих источниках — убрать" if selected else "Добавить в мои источники" }}</button>
+    </form>
+    <a class="small" href="{{ p.url }}" target="_blank" rel="noopener">Сайт площадки ↗</a>
+    <span class="small muted">в базе: {{ counts.get(p.id, 0) }}</span>
+  </div>
+</article>
+{% if oob_summary %}{% include "partials/sources_summary.html" %}{% endif %}

@@ -1,29 +1,25 @@
-{# shared filter panel; `profile` is None on the "all tenders" page #}
+{# filters of the "all tenders" page (no company: no scores) #}
 <form id="filters" class="card filters" method="get" action="{{ base_url }}"
       hx-get="{{ base_url }}" hx-target="#results" hx-swap="outerHTML" hx-push-url="true"
       hx-trigger="change, submit, keyup changed delay:500ms from:#f-q"
       hx-on:htmx:config-request="dropEmptyParams(event)">
-  {% if seen %}<input type="hidden" name="seen" value="{{ seen }}">{% endif %}
 
   <label for="f-q">Поиск</label>
-  <input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="предмет, заказчик, номер">
+  <input id="f-q" type="search" name="q" value="{{ query.q }}" placeholder="название, заказчик, номер">
 
-  {% if profile %}
-    <label for="f-score">Оценка не ниже</label>
-    <input id="f-score" type="number" name="min_score" min="0" max="100"
-           value="{{ query.min_score if query.min_score is not none }}" placeholder="0–100, порог {{ profile.score_threshold }}">
+  <fieldset>
+    <legend>Площадка</legend>
+    {% for pid, p in PLATFORMS.items() %}
+      <label class="check"><input type="checkbox" name="platforms" value="{{ pid }}" {{ 'checked' if pid in query.platforms }}> {{ p.name }}</label>
+    {% endfor %}
+  </fieldset>
 
-    <fieldset>
-      <legend>Отметки</legend>
-      {% for value, label in [("none", "Без отметки"), ("favorite", "В избранном"), ("participate", "Участвуем"), ("skip", "Не участвуем")] %}
-        <label class="check"><input type="checkbox" name="statuses" value="{{ value }}" {{ 'checked' if value in query.statuses }}> {{ label }}</label>
-      {% endfor %}
-      <div class="small muted">Ничего не выбрано — все, кроме «Не участвуем».</div>
-    </fieldset>
-
-    <label class="check" style="margin-top:10px"><input type="checkbox" name="only_new" value="true" {{ 'checked' if query.only_new }}> Только новые с прошлого визита</label>
-    <label class="check"><input type="checkbox" name="include_rejected" value="true" {{ 'checked' if query.include_rejected }}> Показать отсеянные префильтром</label>
-  {% endif %}
+  <fieldset>
+    <legend>Вид работ</legend>
+    {% for cat in categories %}
+      <label class="check"><input type="checkbox" name="categories" value="{{ cat }}" {{ 'checked' if cat in query.categories }}> {{ cat }}</label>
+    {% endfor %}
+  </fieldset>
 
   <fieldset>
     <legend>Закон</legend>
@@ -40,7 +36,7 @@
     {% endfor %}
   </details>
 
-  <label>НМЦК, ₽</label>
+  <label>Бюджет, ₽</label>
   <div class="row2">
     <input type="text" inputmode="numeric" name="nmck_min" placeholder="от" value="{{ query.nmck_min if query.nmck_min is not none }}">
     <input type="text" inputmode="numeric" name="nmck_max" placeholder="до" value="{{ query.nmck_max if query.nmck_max is not none }}">
@@ -54,10 +50,8 @@
 
   <label for="f-sort">Сортировка</label>
   <select id="f-sort" name="sort">
-    {% for value, label in SORT_LABELS.items() %}
-      {% if profile or value != "score" %}
-        <option value="{{ value }}" {{ 'selected' if query.sort == value }}>{{ label }}</option>
-      {% endif %}
+    {% for value, label in [("published", "сначала новые"), ("deadline", "по сроку подачи"), ("nmck", "по бюджету")] %}
+      <option value="{{ value }}" {{ 'selected' if query.sort == value }}>{{ label }}</option>
     {% endfor %}
   </select>
 

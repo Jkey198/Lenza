@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% set section = "profiles" %}
 {% block title %}Уведомления — {{ profile.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -42,8 +41,8 @@
 
   <div class="card">
     <h2>На сайте</h2>
-    <p class="small muted">Новые закупки помечаются «новая» и считаются на главной до следующего визита в подборку.</p>
-    <a class="btn" href="/profiles/{{ profile.id }}?only_new=true">Показать новые</a>
+    <p class="small muted">Закупки, анализ которых вы ещё не открывали, помечены «новая» и считаются на главной.</p>
+    <a class="btn" href="/profiles/{{ profile.id }}?statuses=new">Показать новые</a>
   </div>
 </div>
 {% endblock %}

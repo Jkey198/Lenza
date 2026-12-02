@@ -36,8 +36,32 @@ def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, expire_on_commit=False)
 
 
+class SchemaOutdated(RuntimeError):
+    pass
+
+
 def init_db(engine: Engine) -> None:
-    """Create tables directly (local SQLite runs and tests; Postgres uses Alembic)."""
+    """Create tables directly (local SQLite runs and tests; Postgres uses Alembic).
+
+    create_all never alters existing tables, so a local DB from an older version would
+    fail later with obscure SQL errors: detect that and say what to do instead.
+    """
+    from sqlalchemy import inspect
+
     from tenders.db import tables  # noqa: F401  (register models)
 
     Base.metadata.create_all(engine)
+    inspector = inspect(engine)
+    missing = [
+        f"{table.name}.{column.name}"
+        for table in Base.metadata.sorted_tables
+        for column in table.columns
+        if column.name not in {c["name"] for c in inspector.get_columns(table.name)}
+    ]
+    if missing:
+        raise SchemaOutdated(
+            f"Локальная база {engine.url.database} создана старой версией и не содержит "
+            f"колонок: {', '.join(missing[:6])}{'…' if len(missing) > 6 else ''}. "
+            "Укажите новый файл в DATABASE_URL или переименуйте старый — "
+            "закупки и демо-профили загрузятся заново."
+        )

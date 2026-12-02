@@ -13,7 +13,8 @@ from tenders.profiles import load_profiles
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "data" / "samples"
 PROFILES = ROOT / "profiles"
-NOW = datetime(2026, 11, 28, 12, 0, tzinfo=MSK)
+# real demo tenders were taken on 01.12.2026
+NOW = datetime(2026, 12, 1, 12, 0, tzinfo=MSK)
 
 
 @pytest.fixture
@@ -30,7 +31,7 @@ def settings() -> Settings:
         samples_dir=SAMPLES,
         profiles_dir=PROFILES,
         scheduler_enabled=False,
-        demo_today=date(2026, 11, 28),
+        demo_today=date(2026, 12, 1),
     )
 
 

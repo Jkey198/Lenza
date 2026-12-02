@@ -1,0 +1,29 @@
+{
+  "synthetic": false,
+  "number": "0372200073126000070",
+  "platform": "eis",
+  "law": "44-ФЗ",
+  "category": "Поставка товаров",
+  "title": "Поставка книжной продукции для фондов библиотек СПб ГБУК «ЦБС Красногвардейского района»",
+  "description": "Поставка книг для фондов библиотек (около 380 позиций).",
+  "customer": {
+    "name": "СПб ГБУК «ЦБС Красногвардейского района»"
+  },
+  "region": {
+    "code": "78",
+    "name": "г. Санкт-Петербург"
+  },
+  "okpd2": [],
+  "nmck": "380762.49",
+  "price_min": null,
+  "price_text": "380 762,49 ₽",
+  "currency": "RUB",
+  "published_at": "2026-12-01T15:13:00",
+  "deadline_at": "2026-12-09T09:00:00",
+  "method": "Электронный аукцион (44-ФЗ), АО «РАД»",
+  "url": "https://zakupki.gov.ru/epz/order/notice/ea20/view/common-info.html?regNumber=0372200073126000070",
+  "requirements": [],
+  "warnings": [],
+  "source_note": "Реальная закупка. Данные с публичной страницы (B2B-Center (поиск по ЕИС)) на 01.12.2026.",
+  "documents": []
+}

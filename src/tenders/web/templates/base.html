@@ -18,15 +18,30 @@
   </script>
 </head>
 <body>
+  {% set section = section | default("") %}
   <header class="topbar">
     <div class="inner">
       <a class="brand" href="/">Tenders</a>
       <nav class="nav">
-        {% set section = section | default("") %}
-        <a href="/" class="{{ 'active' if section == 'profiles' }}">Подборки</a>
+        <a href="/" class="{{ 'active' if section == 'home' }}">Главная</a>
+        {% if current %}
+          <a href="/profiles/{{ current.id }}/edit" class="{{ 'active' if section == 'profile' }}">Профиль компании</a>
+          <a href="/profiles/{{ current.id }}/platforms" class="{{ 'active' if section == 'platforms' }}">Мои площадки</a>
+          <a href="/profiles/{{ current.id }}" class="{{ 'active' if section == 'feed' }}">Подходящие тендеры</a>
+          <a href="/profiles/{{ current.id }}?statuses=favorite" class="{{ 'active' if section == 'favorites' }}">Избранное</a>
+        {% else %}
+          <a href="/profiles/new" class="{{ 'active' if section == 'profile' }}">Профиль компании</a>
+        {% endif %}
         <a href="/tenders" class="{{ 'active' if section == 'all' }}">Все закупки</a>
+        {% if current %}
+          <a href="/profiles/{{ current.id }}/notifications" class="{{ 'active' if section == 'notifications' }}">Уведомления</a>
+        {% endif %}
       </nav>
-      <a class="btn primary" href="/profiles/new">+ Профиль</a>
+      {% if current %}
+        <a class="company-chip" href="/" title="Сменить компанию">{{ current.name }}</a>
+      {% else %}
+        <a class="btn primary" href="/profiles/new">Создать профиль</a>
+      {% endif %}
     </div>
   </header>
   <main>

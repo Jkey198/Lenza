@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from tenders.config import MSK
-from tenders.models import DocumentRef, Law, Tender
+from tenders.models import DocumentRef, Law, Requirement, Tender
 from tenders.sources.base import RawTender
 
 _LAW_PATTERNS = (
@@ -96,7 +96,7 @@ def normalize(raw: RawTender) -> Tender:
             nmck=parse_money(p.get("nmck")),
             currency=p.get("currency", "RUB"),
             published_at=parse_datetime(p["published_at"]),
-            deadline_at=parse_datetime(p["deadline_at"]),
+            deadline_at=parse_datetime(p["deadline_at"]) if p.get("deadline_at") else None,
             method=p.get("method", ""),
             bid_security_percent=parse_percent(p.get("bid_security")),
             contract_security_percent=parse_percent(p.get("contract_security")),
@@ -104,6 +104,26 @@ def normalize(raw: RawTender) -> Tender:
             documents=[DocumentRef(**doc) for doc in raw.documents],
             status=p.get("status", "open"),
             synthetic=bool(p.get("synthetic", False)),
+            platform=p.get("platform", ""),
+            category=p.get("category") or _guess_category(p),
+            price_min=parse_money(p.get("price_min")),
+            price_text=p.get("price_text", ""),
+            remote=p.get("remote"),
+            requirements=[
+                Requirement(text=r) if isinstance(r, str) else Requirement(**r)
+                for r in p.get("requirements", [])
+            ],
+            warnings=list(p.get("warnings", [])),
+            gaps=list(p.get("gaps", [])),
+            source_note=p.get("source_note", ""),
         )
     except KeyError as exc:
         raise NormalizationError(f"{raw.source}:{raw.external_id}: missing field {exc}") from exc
+
+
+def _guess_category(payload: dict) -> str:
+    """Kind of work when the source does not say it (used by the "Специализация" filter)."""
+    from tenders.matching import detect_categories  # local: matching imports pipeline modules
+
+    found = detect_categories(f"{payload.get('title', '')} {payload.get('description', '')}")
+    return found[0] if found else ""

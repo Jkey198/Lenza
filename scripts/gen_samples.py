@@ -628,6 +628,8 @@ def notice(t: dict) -> dict:
     return {
         "synthetic": True,
         "number": t["number"],
+        # SYN-44 look like state tenders published in EIS, SYN-223 like B2B-Center ones
+        "platform": "eis" if t["law"] == "44-ФЗ" else "b2b-center",
         "law": t["law"],
         "title": t["title"],
         "description": "; ".join(t["volume"]),

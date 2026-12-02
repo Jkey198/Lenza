@@ -1,40 +1,43 @@
-"""Site pages: dashboard, profile selection with filters, all tenders, tender card."""
-
-from dataclasses import dataclass
-from datetime import UTC, datetime
+"""Site pages: home, "Подобрано для вашей компании", "Мои площадки", tender analysis."""
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from tenders.db import repo
-from tenders.db.search import SearchItem, TenderQuery, open_regions, search_tenders
+from tenders.db.search import (
+    TenderQuery,
+    feed_stats,
+    open_categories,
+    open_regions,
+    platform_counts,
+    search_tenders,
+)
+from tenders.matching import CRITERIA, MatchResult
 from tenders.models import NOT_FOUND_TEXT, SUMMARY_FIELDS, CompanyProfile, MarkStatus
 from tenders.pipeline.documents import UnsafeDocumentPath, resolve_document
+from tenders.platforms import PLATFORMS, recommend
+from tenders.support import build_plan
 from tenders.web.deps import (
+    COMPANY_COOKIE,
     TEMPLATES,
     SessionDep,
     SettingsDep,
     is_partial,
     parse_query,
-    parse_seen,
+    remember_company,
 )
 
 router = APIRouter()
 
-URGENT_DAYS = 3
-# before the first visit every match counts as new (same as on the dashboard)
-NEVER = datetime(1970, 1, 1, tzinfo=UTC)
-
-
-@dataclass
-class ProfileCard:
-    profile: CompanyProfile
-    fit: int
-    new: int
-    urgent: int
-    top: list[SearchItem]
-    rescoring: bool
+GEO_LABELS = {"moscow": "Москва и область", "regions": "Другие регионы", "remote": "Удалённо"}
+STATUS_LABELS = {
+    "new": "Новые",
+    "viewed": "Просмотренные",
+    "favorite": "Сохранённые",
+    "participate": "Участвуем",
+    "skip": "Не участвуем",
+}
 
 
 def _profile_or_404(session: Session, profile_id: str) -> CompanyProfile:
@@ -53,7 +56,7 @@ def _render(request: Request, template: str, partial: str, context: dict) -> Res
 
 
 @router.get("/", response_class=HTMLResponse)
-def dashboard(request: Request, session: SessionDep, settings: SettingsDep):
+def home(request: Request, session: SessionDep, settings: SettingsDep):
     # old links: /?profile=x[&rejected=true]
     legacy = request.query_params.get("profile")
     if legacy:
@@ -61,66 +64,122 @@ def dashboard(request: Request, session: SessionDep, settings: SettingsDep):
         return RedirectResponse(f"/profiles/{legacy}{suffix}", status_code=307)
 
     now = settings.now()
-    cards = []
-    for profile in repo.list_profiles(session):
-        row = repo.get_profile_row(session, profile.id)
-        fit_query = TenderQuery(min_score=profile.score_threshold, per_page=3)
-        fit = search_tenders(session, fit_query, now, profile_id=profile.id)
-        since = repo.to_utc(row.last_viewed_at) if row.last_viewed_at else None
-        new = (
-            search_tenders(
+    companies = repo.list_profiles(session)
+    current = next((p for p in companies if p.id == request.cookies.get(COMPANY_COOKIE)), None)
+    context: dict = {"companies": companies, "now": now, "section": "home"}
+    if current:
+        sources = repo.get_sources(session, current.id)
+        context.update(
+            company=current,
+            sources=sources,
+            stats=feed_stats(session, current.id, now, sources or None),
+            top=search_tenders(
                 session,
-                fit_query.model_copy(update={"only_new": True, "per_page": 1}),
+                TenderQuery(verdicts=["fit"], per_page=3, platforms=sources),
                 now,
-                profile_id=profile.id,
-                new_since=since,
-            ).total
-            if since
-            else fit.total
+                profile_id=current.id,
+            ).items,
+            unseen=search_tenders(
+                session,
+                TenderQuery(statuses=["new"], per_page=1, platforms=sources),
+                now,
+                profile_id=current.id,
+            ).total,
         )
-        urgent = search_tenders(
-            session,
-            fit_query.model_copy(update={"max_days_left": URGENT_DAYS, "per_page": 1}),
-            now,
-            profile_id=profile.id,
-        ).total
-        cards.append(
-            ProfileCard(profile, fit.total, new, urgent, fit.items, repo.is_rescoring(row))
-        )
-    total_open = search_tenders(session, TenderQuery(per_page=1), now).total
-    return TEMPLATES.TemplateResponse(
-        request, "dashboard.html", {"cards": cards, "total_open": total_open, "now": now}
+    context["total_open"] = search_tenders(session, TenderQuery(per_page=1), now).total
+    return TEMPLATES.TemplateResponse(request, "home.html", context)
+
+
+@router.get("/companies/{profile_id}/select")
+def select_company(profile_id: str, session: SessionDep) -> Response:
+    """Switch the company this browser works with."""
+    _profile_or_404(session, profile_id)
+    return remember_company(
+        RedirectResponse(f"/profiles/{profile_id}", status_code=303), profile_id
     )
 
 
 @router.get("/profiles/{profile_id}", response_class=HTMLResponse)
-def profile_tenders(request: Request, profile_id: str, session: SessionDep, settings: SettingsDep):
+def feed(request: Request, profile_id: str, session: SessionDep, settings: SettingsDep):
+    """ "Подобрано для вашей компании": the company's sources, best matches first."""
     profile = _profile_or_404(session, profile_id)
     query, invalid = parse_query(request.query_params)
-    if is_partial(request):
-        seen = parse_seen(request.query_params.get("seen"))
-    else:
-        # a full page visit resets "new"; the previous visit time travels in the form
-        seen = repo.touch_viewed(session, profile.id) or NEVER
-        session.commit()
+    sources = repo.get_sources(session, profile.id)
+    if not query.platforms and sources:
+        query = query.model_copy(update={"platforms": sources})
+    if "no" in query.verdicts or query.statuses:
+        # an explicit verdict or status filter shows matching tenders whatever the verdict
+        query = query.model_copy(update={"include_rejected": True})
     now = settings.now()
-    result = search_tenders(session, query, now, profile_id=profile.id, new_since=seen)
-    return _render(
+    response = _render(
         request,
-        "profile_tenders.html",
-        "partials/results.html",
+        "feed.html",
+        "partials/feed_results.html",
         {
             "profile": profile,
-            "profiles": repo.list_profiles(session),
-            "profile_id": profile.id,
-            "rescoring": repo.is_rescoring(repo.get_profile_row(session, profile.id)),
             "query": query,
             "invalid": invalid,
-            "result": result,
-            "regions": open_regions(session, now),
-            "seen": seen.isoformat() if seen else "",
+            "sources": sources,
+            "result": search_tenders(session, query, now, profile_id=profile.id),
+            "stats": feed_stats(session, profile.id, now, query.platforms or None),
+            "categories": open_categories(session, now),
+            "rescoring": repo.is_rescoring(repo.get_profile_row(session, profile.id)),
+            "profile_id": profile.id,
+            "geo_labels": GEO_LABELS,
+            "status_labels": STATUS_LABELS,
             "base_url": f"/profiles/{profile.id}",
             "now": now,
+            "section": "favorites" if query.statuses == ["favorite"] else "feed",
+        },
+    )
+    return remember_company(response, profile.id)
+
+
+@router.get("/profiles/{profile_id}/platforms", response_class=HTMLResponse)
+def platforms_page(request: Request, profile_id: str, session: SessionDep, settings: SettingsDep):
+    """ "Мои площадки": recommended sources of orders with the reasons."""
+    profile = _profile_or_404(session, profile_id)
+    response = TEMPLATES.TemplateResponse(
+        request,
+        "platforms.html",
+        {
+            "profile": profile,
+            "recommendations": recommend(profile),
+            "sources": repo.get_sources(session, profile.id),
+            "counts": platform_counts(session, settings.now()),
+            "section": "platforms",
+        },
+    )
+    return remember_company(response, profile.id)
+
+
+@router.post("/profiles/{profile_id}/sources/{platform_id}", response_class=HTMLResponse)
+def toggle_source(
+    request: Request,
+    profile_id: str,
+    platform_id: str,
+    session: SessionDep,
+    settings: SettingsDep,
+    selected: str = Form(""),
+):
+    """ "Добавить в мои источники" / "Убрать" (HTMX swaps the platform card)."""
+    profile = _profile_or_404(session, profile_id)
+    if platform_id not in PLATFORMS:
+        raise HTTPException(404, "площадка не найдена")
+    sources = repo.set_source(session, profile.id, platform_id, selected == "true")
+    session.commit()
+    if not is_partial(request):
+        return RedirectResponse(f"/profiles/{profile.id}/platforms", status_code=303)
+    rec = next(r for r in recommend(profile) if r.platform.id == platform_id)
+    return TEMPLATES.TemplateResponse(
+        request,
+        "partials/platform_card.html",
+        {
+            "profile": profile,
+            "rec": rec,
+            "sources": sources,
+            "counts": platform_counts(session, settings.now()),
+            "oob_summary": True,
         },
     )
 
@@ -129,55 +188,71 @@ def profile_tenders(request: Request, profile_id: str, session: SessionDep, sett
 def all_tenders(request: Request, session: SessionDep, settings: SettingsDep):
     query, invalid = parse_query(request.query_params)
     now = settings.now()
-    result = search_tenders(session, query, now)
     return _render(
         request,
         "all_tenders.html",
         "partials/results.html",
         {
             "profile": None,
-            "profiles": repo.list_profiles(session),
             "query": query,
             "invalid": invalid,
-            "result": result,
+            "result": search_tenders(session, query, now),
             "regions": open_regions(session, now),
+            "categories": open_categories(session, now),
             "seen": "",
             "base_url": "/tenders",
             "now": now,
+            "section": "all",
         },
     )
 
 
 @router.get("/tenders/{tender_id}", response_class=HTMLResponse)
-def tender_card(
+def tender_analysis(
     request: Request,
     tender_id: str,
     session: SessionDep,
     settings: SettingsDep,
     profile: str | None = None,
 ):
+    """ "Анализ закупки": score by criteria, stop factors, quotes, summary, decision."""
     tender = repo.get_tender(session, tender_id)
     if tender is None:
         raise HTTPException(404, "закупка не найдена")
     profiles = repo.list_profiles(session)
+    profile = profile or request.cookies.get(COMPANY_COOKIE)
     current = next((p for p in profiles if p.id == profile), None)
-    if profile and current is None:
+    if request.query_params.get("profile") and current is None:
         raise HTTPException(404, f"профиль {profile} не найден")
-    return TEMPLATES.TemplateResponse(
+    score = repo.get_score(session, tender_id, current.id) if current else None
+    plan = None
+    if current:
+        repo.mark_viewed(session, tender_id, current.id)
+        session.commit()
+        if score and score.details:
+            result = MatchResult.model_validate(score.details)
+            plan = build_plan(tender, current, result, settings.now())
+    response = TEMPLATES.TemplateResponse(
         request,
         "tender.html",
         {
             "tender": tender,
             "profile": current,
             "profiles": profiles,
-            "score": repo.get_score(session, tender_id, current.id) if current else None,
+            "score": score,
+            "details": score.details if score else {},
+            "plan": plan,
+            "criteria_order": [key for key, _, _ in CRITERIA],
             "mark": repo.get_mark(session, tender_id, current.id) if current else None,
             "summary": repo.get_latest_summary(session, tender_id),
             "fields": SUMMARY_FIELDS,
             "not_found": NOT_FOUND_TEXT,
+            "platform": PLATFORMS.get(tender.platform),
             "now": settings.now(),
+            "section": "feed" if current else "all",
         },
     )
+    return remember_company(response, current.id) if current else response
 
 
 @router.get("/tenders/{tender_id}/docs/{index}")

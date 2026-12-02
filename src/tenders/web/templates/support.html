@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Сопровождение — {{ tender.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="small" style="margin:0">
+    <a href="/tenders/{{ tender.id }}?profile={{ profile.id }}">← к разбору закупки</a> ·
+    <a href="/profiles/{{ profile.id }}">к подборке</a>
+  </p>
+</div>
+
+<div class="card">
+  <div class="muted small">План участия для «{{ profile.name }}»</div>
+  <h1>{{ tender.title }}</h1>
+  <div class="tc-meta">
+    {% if platform %}<span class="pbadge" style="background:{{ platform.color }}">{{ platform.badge }}</span> {{ platform.name }} · {% endif %}
+    {{ tender.customer }} · {{ tender.price_text or (tender.nmck | money) }}
+    · подача до {{ tender.deadline_at.strftime("%d.%m.%Y %H:%M") if tender.deadline_at else "не указана" }} ({{ days_left(tender, now) }})
+    {% if tender.url %} · <a href="{{ tender.url }}" target="_blank" rel="noopener">Оригинал закупки ↗</a>{% endif %}
+  </div>
+  {% if plan.reminder %}
+    <div class="banner small" style="margin-top:10px">⏰ Напоминание о дедлайне: <b>{{ plan.reminder.strftime("%d.%m.%Y %H:%M") }}</b>
+      — за 2 дня до окончания подачи. В прототипе это демонстрация: письмо-напоминание не отправляется.</div>
+  {% endif %}
+</div>
+
+{% include "partials/readiness.html" %}
+
+<div class="support-grid">
+  <section class="card">
+    <h2>Чек-лист документов</h2>
+    <p class="small muted">Типовой перечень, собранный по данным закупки. Точный состав — в документации заказчика.</p>
+    <ul class="plan">{% for item in plan.documents %}{% include "partials/plan_item.html" %}{% endfor %}</ul>
+  </section>
+
+  <section class="card">
+    <h2>Последовательность действий</h2>
+    <ul class="plan">{% for item in plan.steps %}{% include "partials/plan_item.html" %}{% endfor %}</ul>
+
+    <h2 style="margin-top:18px">Проверить вручную перед подачей</h2>
+    <p class="small muted">Сервис не может подтвердить эти пункты сам. Отметьте, когда проверите.</p>
+    <ul class="plan">{% for item in plan.manual_checks %}{% include "partials/plan_item.html" %}{% endfor %}</ul>
+  </section>
+</div>
+
+{% include "partials/letter.html" %}
+{% include "partials/outcome.html" %}
+
+<p class="small muted">{{ disclaimer }}</p>
+{% endblock %}

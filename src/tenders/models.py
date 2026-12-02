@@ -21,6 +21,15 @@ class DocumentRef(BaseModel):
     url: str | None = None
 
 
+class Requirement(BaseModel):
+    """A requirement as stated by the customer, with where it was taken from."""
+
+    text: str
+    source: str = ""
+    # False when the text is a short retelling rather than a verbatim quote
+    verbatim: bool = True
+
+
 class Tender(BaseModel):
     """Normalized procurement notice, independent of the source format."""
 
@@ -36,7 +45,8 @@ class Tender(BaseModel):
     nmck: Decimal | None = None
     currency: str = "RUB"
     published_at: datetime
-    deadline_at: datetime
+    # None when the platform does not state it ("Подать заявку до: -")
+    deadline_at: datetime | None = None
     method: str = ""
     bid_security_percent: float | None = None
     contract_security_percent: float | None = None
@@ -44,13 +54,26 @@ class Tender(BaseModel):
     documents: list[DocumentRef] = Field(default_factory=list)
     status: str = "open"
     synthetic: bool = False
+    # marketplace where the tender was found (see tenders.platforms), and the kind of work
+    platform: str = ""
+    category: str = ""
+    price_min: Decimal | None = None
+    price_text: str = ""  # as written on the platform: "до 400 000", "300 000 - 700 000"
+    remote: bool | None = None
+    requirements: list[Requirement] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)  # data gaps and contradictions, for people
+    # machine-readable gaps: budget_conflict, requirements_not_loaded, tz_after_nda
+    gaps: list[str] = Field(default_factory=list)
+    source_note: str = ""  # where and when the data was taken
 
     @computed_field
     @property
     def id(self) -> str:
         return f"{self.source}:{self.number}"
 
-    def days_to_deadline(self, now: datetime) -> float:
+    def days_to_deadline(self, now: datetime) -> float | None:
+        if self.deadline_at is None:
+            return None
         return (self.deadline_at - now).total_seconds() / 86400
 
 
@@ -74,13 +97,37 @@ class Constraints(BaseModel):
     max_contract_security_percent: float | None = None
 
 
+CUSTOMER_TYPES: dict[str, str] = {"commercial": "Коммерческие заказчики", "gov": "Госзаказчики"}
+
+
 class CompanyProfile(BaseModel):
-    """Company profile: it *is* the category filter (no global niche, see docs/decisions.md)."""
+    """What the company does and can do; drives platform choice, matching and filters.
+
+    Four blocks (docs/tenders_prototype plan, section 2): main info, competences,
+    capacity, limitations. `niche` is shown as "Специализация".
+    """
 
     id: str
     name: str
+    # main info
+    industry: str = ""
     niche: str = ""
     description: str = ""
+    # competences
+    services: list[str] = Field(default_factory=list)
+    technologies: list[str] = Field(default_factory=list)
+    experience_years: float | None = Field(default=None, ge=0, le=100)
+    portfolio: str = ""
+    # capacity
+    employees: int | None = Field(default=None, ge=0)
+    resources: str = ""
+    remote_ok: bool = True
+    customer_types: list[str] = Field(default_factory=lambda: ["commercial", "gov"])
+    # limitations
+    licenses: list[str] = Field(default_factory=list)
+    requires_advance: bool = False
+    unacceptable_conditions: list[str] = Field(default_factory=list)
+    # category filter for state procurement (OKPD2 / keywords)
     okpd2: list[str] = Field(default_factory=list)
     keywords: list[str] = Field(default_factory=list)
     stop_words: list[str] = Field(default_factory=list)
@@ -107,14 +154,6 @@ class PrefilterResult(BaseModel):
     rejections: list[str] = Field(default_factory=list)
     rejection_codes: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
-
-
-class RelevanceScore(BaseModel):
-    """LLM verdict on how well a tender fits a profile."""
-
-    score: int = Field(ge=0, le=100)
-    reasons: list[str] = Field(min_length=1, max_length=5)
-    red_flags: list[str] = Field(default_factory=list, max_length=10)
 
 
 SUMMARY_FIELDS: dict[str, str] = {

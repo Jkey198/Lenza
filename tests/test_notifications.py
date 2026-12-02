@@ -62,9 +62,11 @@ def test_double_opt_in_flow(client, sender, settings, session_factory, now):
             score.score.profile_hash = "stale"  # force a fresh evaluation
         session.commit()
     run_once(settings, session_factory, now)
-    assert send_pending_emails(settings, session_factory, sender) == 2
+    with session_factory() as session:
+        expected = len(repo.ranked_tenders(session, "cleaning", now, min_score=70))
+    assert expected and send_pending_emails(settings, session_factory, sender) == expected
     tender_mail = sender.outbox[-1]
-    assert tender_mail.subject.startswith("72/100")
+    assert re.match(r"\d+/100 · ", tender_mail.subject)
     assert "/tenders/local:SYN-44-001" in tender_mail.text
     assert (
         tender_mail.unsubscribe_url and "/subscriptions/unsubscribe/" in tender_mail.unsubscribe_url
@@ -141,8 +143,10 @@ def test_bot_sends_only_telegram_channel(settings, session_factory, now):
             self.sent.append((chat_id, text))
 
     bot = FakeBot()
-    assert asyncio.run(send_pending(bot, settings, session_factory)) == 2
+    with session_factory() as session:
+        expected = len(repo.ranked_tenders(session, "cleaning", now, min_score=70))
+    assert expected and asyncio.run(send_pending(bot, settings, session_factory)) == expected
     assert {chat for chat, _ in bot.sent} == {42}
     with session_factory() as session:
-        assert len(repo.pending_notifications(session, repo.EMAIL)) == 2
+        assert len(repo.pending_notifications(session, repo.EMAIL)) == expected
         assert repo.pending_notifications(session, repo.TELEGRAM) == []

@@ -40,7 +40,7 @@ class TenderRow(Base):
     nmck: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
     currency: Mapped[str] = mapped_column(String(3), default="RUB")
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    deadline_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     method: Mapped[str] = mapped_column(String(200), default="")
     bid_security_percent: Mapped[float | None] = mapped_column(Float)
     contract_security_percent: Mapped[float | None] = mapped_column(Float)
@@ -49,6 +49,11 @@ class TenderRow(Base):
     status: Mapped[str] = mapped_column(String(30), default="open")
     synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
     raw: Mapped[dict] = mapped_column(JsonType, default=dict)
+    platform: Mapped[str] = mapped_column(String(50), default="", index=True)
+    category: Mapped[str] = mapped_column(String(100), default="")
+    remote: Mapped[bool | None] = mapped_column(Boolean)
+    # price_min, price_text, requirements, warnings, source_note
+    extra: Mapped[dict] = mapped_column(JsonType, default=dict)
     # normalized number/title/description/customer for case-insensitive Cyrillic search
     search_text: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -70,6 +75,8 @@ class ProfileRow(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     rescored_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # platforms the company chose on "Мои площадки" (ids from tenders.platforms)
+    sources: Mapped[list] = mapped_column(JsonType, default=list)
 
 
 class TenderMarkRow(Base):
@@ -85,6 +92,8 @@ class TenderMarkRow(Base):
     )
     status: Mapped[str | None] = mapped_column(String(20))
     note: Mapped[str] = mapped_column(Text, default="")
+    # first time the analysis page was opened: "Новые" vs "Просмотренные"
+    viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -103,6 +112,9 @@ class ScoreRow(Base):
     prefilter_passed: Mapped[bool] = mapped_column(Boolean)
     prefilter: Mapped[dict] = mapped_column(JsonType, default=dict)
     score: Mapped[int | None] = mapped_column(Integer)
+    # fit / check / no, plus criteria, checks and evidence (tenders.matching.MatchResult)
+    verdict: Mapped[str | None] = mapped_column(String(10), index=True)
+    details: Mapped[dict] = mapped_column(JsonType, default=dict)
     reasons: Mapped[list] = mapped_column(JsonType, default=list)
     red_flags: Mapped[list] = mapped_column(JsonType, default=list)
     provider: Mapped[str | None] = mapped_column(String(50))
@@ -121,6 +133,26 @@ class SummaryRow(Base):
     data: Mapped[dict] = mapped_column(JsonType)
     provider: Mapped[str] = mapped_column(String(50))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ParticipationRow(Base):
+    """Progress of preparing a bid: checked plan items, edited letter, outcome and feedback."""
+
+    __tablename__ = "participation_plans"
+    __table_args__ = (
+        UniqueConstraint("tender_id", "profile_id", name="uq_participation_tender_profile"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tender_id: Mapped[str] = mapped_column(ForeignKey("tenders.id", ondelete="CASCADE"))
+    profile_id: Mapped[str] = mapped_column(
+        ForeignKey("profiles.id", ondelete="CASCADE"), index=True
+    )
+    done: Mapped[list] = mapped_column(JsonType, default=list)  # PlanItem ids
+    letter: Mapped[str | None] = mapped_column(Text)  # None: use the generated draft
+    outcome: Mapped[str | None] = mapped_column(String(20))
+    feedback: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class SubscriptionRow(Base):

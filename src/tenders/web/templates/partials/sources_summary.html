@@ -1,0 +1,8 @@
+<div id="sources-summary" class="banner {{ 'ok' if sources }}"{% if oob_summary %} hx-swap-oob="true"{% endif %}>
+  {% if sources %}
+    Мои источники: {% for s in sources %}<b>{{ PLATFORMS[s].name if s in PLATFORMS else s }}</b>{{ ", " if not loop.last }}{% endfor %}.
+    <a href="/profiles/{{ profile.id }}">Открыть ленту по ним</a>
+  {% else %}
+    Источники не выбраны: лента показывает закупки со всех площадок.
+  {% endif %}
+</div>

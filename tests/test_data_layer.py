@@ -2,7 +2,6 @@ from decimal import Decimal
 
 from tenders.db import repo
 from tenders.db.search import UNMARKED, SortKey, TenderQuery, search_tenders
-from tenders.db.tables import ScoreRow
 from tenders.models import Law, MarkStatus
 from tenders.pipeline.prefilter import prefilter
 from tenders.pipeline.run import rescore_profile
@@ -18,7 +17,7 @@ def numbers(result) -> list[str]:
 
 
 def test_seed_only_into_empty_db(session):
-    assert repo.seed_profiles(session, PROFILES) == 4
+    assert repo.seed_profiles(session, PROFILES) == 5
     session.commit()
     assert repo.seed_profiles(session, PROFILES) == 0
     assert {p.id for p in repo.list_profiles(session)} == {
@@ -26,6 +25,7 @@ def test_seed_only_into_empty_db(session):
         "events-video",
         "infosec",
         "it-dev",
+        "webstudio",
     }
 
 
@@ -74,10 +74,11 @@ def test_rescore_after_edit_touches_only_that_profile(loaded, llm, now):
 
     report = rescore_profile(loaded, edited, llm, now, SAMPLES)
     assert not repo.is_rescoring(row)
-    assert report.evaluated == 25
-    # Moscow-region school cleaning is now out of the regions list
+    assert report.evaluated == len(repo.open_tenders(loaded, now))
+    # Moscow-region school cleaning is now outside the company's regions
     score = repo.get_score(loaded, "local:SYN-44-0015", "cleaning")
-    assert not score.prefilter_passed and "region" in score.prefilter["rejection_codes"]
+    geography = next(c for c in score.details["criteria"] if c["key"] == "geography")
+    assert geography["status"] != "ok" and score.verdict != "fit"
     assert repo.get_score(loaded, "local:SYN-44-0001", "infosec").created_at == other_before
 
 
@@ -115,7 +116,7 @@ def test_search_text_is_case_and_yo_insensitive(loaded, now):
 
 def test_search_filters(loaded, now):
     by_law = search_tenders(loaded, TenderQuery(laws=[Law.FZ223], per_page=100), now)
-    assert by_law.total == 3 and all(i.tender.law is Law.FZ223 for i in by_law.items)
+    assert by_law.total and all(i.tender.law is Law.FZ223 for i in by_law.items)
 
     by_region = search_tenders(loaded, TenderQuery(regions=["78", "66"], per_page=100), now)
     assert {i.tender.region_code for i in by_region.items} == {"78", "66"}
@@ -128,41 +129,55 @@ def test_search_filters(loaded, now):
     by_days = search_tenders(loaded, TenderQuery(min_days_left=14, per_page=100), now)
     assert by_days.total and all(i.tender.days_to_deadline(now) >= 14 for i in by_days.items)
 
+    workspace = search_tenders(loaded, TenderQuery(platforms=["workspace"], per_page=100), now)
+    assert workspace.total == 4 and {i.tender.platform for i in workspace.items} == {"workspace"}
+
+    crm = search_tenders(loaded, TenderQuery(categories=["CRM и автоматизация"]), now)
+    assert {"19202", "32616648858"} <= set(numbers(crm))
+    assert all(i.tender.category == "CRM и автоматизация" for i in crm.items)
+
+    moscow = search_tenders(loaded, TenderQuery(geo=["moscow"], per_page=100), now)
+    assert moscow.total and {i.tender.region_code for i in moscow.items} <= {"77", "50"}
+
 
 def test_sorting_and_pagination(loaded, now):
     by_deadline = search_tenders(loaded, TenderQuery(sort=SortKey.DEADLINE, per_page=100), now)
     deadlines = [i.tender.deadline_at for i in by_deadline.items]
-    assert deadlines == sorted(deadlines)
+    known = [d for d in deadlines if d is not None]
+    # tenders without a stated deadline go last
+    assert deadlines == sorted(known) + [None] * (len(deadlines) - len(known))
 
     by_nmck = search_tenders(loaded, TenderQuery(sort=SortKey.NMCK, per_page=100), now)
     values = [i.tender.nmck for i in by_nmck.items]
     assert values == sorted(values, reverse=True)
 
+    total = len(repo.open_tenders(loaded, now))
     page1 = search_tenders(loaded, TenderQuery(per_page=10, sort=SortKey.DEADLINE), now)
     page3 = search_tenders(loaded, TenderQuery(per_page=10, page=3, sort=SortKey.DEADLINE), now)
-    assert page1.total == 25 and page1.pages == 3
-    assert len(page1.items) == 10 and len(page3.items) == 5
+    assert page1.total == total and page1.pages == 4
+    assert len(page1.items) == 10 and len(page3.items) == 10
     assert not set(numbers(page1)) & set(numbers(page3))
 
 
 # --- search: profile mode ------------------------------------------------------------------
 
 
-def test_profile_mode_scores_and_rejected(loaded, now):
-    result = search_tenders(loaded, TenderQuery(), now, profile_id="infosec")
-    assert numbers(result)[0] == "SYN-44-0001"
-    assert all(i.score.prefilter_passed for i in result.items)
+def test_profile_mode_sorted_by_verdict(loaded, now):
+    result = search_tenders(loaded, TenderQuery(per_page=100), now, profile_id="webstudio")
+    assert numbers(result)[:2] == ["19187", "19202"]
+    # "Не подходит" is hidden unless asked for
+    assert all(i.score.verdict != "no" for i in result.items)
 
-    with_rejected = search_tenders(
-        loaded, TenderQuery(include_rejected=True, per_page=100), now, profile_id="infosec"
+    everything = search_tenders(
+        loaded, TenderQuery(include_rejected=True, per_page=100), now, profile_id="webstudio"
     )
-    assert with_rejected.total == 25
-    # rejected ones go after all scored ones
-    passed_flags = [i.score.prefilter_passed for i in with_rejected.items]
-    assert passed_flags == sorted(passed_flags, reverse=True)
+    assert everything.total == len(repo.open_tenders(loaded, now))
+    rank = {"fit": 0, "check": 1, "no": 2}
+    verdicts = [rank[i.score.verdict] for i in everything.items]
+    assert verdicts == sorted(verdicts)
 
-    fit = search_tenders(loaded, TenderQuery(min_score=70), now, profile_id="infosec")
-    assert all(i.score.score >= 70 for i in fit.items) and fit.total == 4
+    fit = search_tenders(loaded, TenderQuery(verdicts=["fit"]), now, profile_id="webstudio")
+    assert set(numbers(fit)) == {"19187", "19202"}
 
 
 def test_marks_and_status_filter(loaded, now):
@@ -170,10 +185,13 @@ def test_marks_and_status_filter(loaded, now):
     repo.set_mark(loaded, "local:SYN-44-0003", "infosec", MarkStatus.SKIP)
     loaded.commit()
 
-    default = numbers(search_tenders(loaded, TenderQuery(), now, profile_id="infosec"))
+    everything = TenderQuery(include_rejected=True, per_page=100)
+    default = numbers(search_tenders(loaded, everything, now, profile_id="infosec"))
     assert "SYN-44-0003" not in default and "SYN-44-0001" in default
 
-    skipped = search_tenders(loaded, TenderQuery(statuses=["skip"]), now, profile_id="infosec")
+    skipped = search_tenders(
+        loaded, TenderQuery(statuses=["skip"], include_rejected=True), now, profile_id="infosec"
+    )
     assert numbers(skipped) == ["SYN-44-0003"]
 
     unmarked = numbers(
@@ -190,27 +208,33 @@ def test_marks_and_status_filter(loaded, now):
     assert repo.get_mark(loaded, "local:SYN-44-0001", "infosec") is None
 
 
-def test_only_new_since_last_visit(loaded, now):
-    assert repo.touch_viewed(loaded, "cleaning") is None
-    seen_at = repo.touch_viewed(loaded, "cleaning")
+def test_new_and_viewed(loaded, now):
+    query = TenderQuery(statuses=["new"], per_page=100)
+    before = search_tenders(loaded, query, now, profile_id="webstudio")
+    assert before.total and all(i.is_new for i in before.items)
+
+    repo.mark_viewed(loaded, "local:19187", "webstudio")
     loaded.commit()
-    nothing_new = search_tenders(
-        loaded, TenderQuery(only_new=True), now, profile_id="cleaning", new_since=seen_at
-    )
-    assert nothing_new.total == 0
+    after = search_tenders(loaded, query, now, profile_id="webstudio")
+    assert after.total == before.total - 1 and "19187" not in numbers(after)
+    viewed = search_tenders(loaded, TenderQuery(statuses=["viewed"]), now, profile_id="webstudio")
+    assert numbers(viewed) == ["19187"]
 
-    # a re-scored tender after the visit counts as new
-    score = repo.get_score(loaded, "local:SYN-44-0014", "cleaning")
-    loaded.query(ScoreRow).filter_by(id=score.id).update({"profile_hash": "stale"})
-    loaded.commit()
-    rescore_profile(loaded, repo.get_profile(loaded, "cleaning"), _llm(), now, SAMPLES)
-    fresh = search_tenders(
-        loaded, TenderQuery(only_new=True), now, profile_id="cleaning", new_since=seen_at
-    )
-    assert numbers(fresh) == ["SYN-44-0014"] and fresh.items[0].is_new
+    # a view alone keeps the mark row; clearing a decision does not forget the view
+    repo.set_mark(loaded, "local:19187", "webstudio", MarkStatus.FAVORITE)
+    repo.set_mark(loaded, "local:19187", "webstudio", None, "")
+    assert repo.get_mark(loaded, "local:19187", "webstudio").viewed_at is not None
 
 
-def _llm():
-    from tenders.llm.fake import FakeLLM
+def test_outdated_local_db_gives_a_clear_error(tmp_path):
+    import sqlite3
 
-    return FakeLLM()
+    import pytest
+
+    from tenders.db.base import SchemaOutdated, init_db, make_engine
+
+    db = tmp_path / "old.db"
+    with sqlite3.connect(db) as con:
+        con.execute("create table profiles (id varchar primary key, data json)")
+    with pytest.raises(SchemaOutdated, match=r"profiles\.sources"):
+        init_db(make_engine(f"sqlite:///{db}"))

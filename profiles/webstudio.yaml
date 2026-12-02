@@ -1,0 +1,24 @@
+# Demo company from the prototype plan (section 2.1); data is illustrative, not a real company
+name: "WebStudio (демо)"
+industry: "IT"
+niche: "Веб-разработка"
+description: "Небольшая студия: сайты, CRM и веб-приложения под ключ."
+services: ["Сайты", "CRM", "Веб-приложения"]
+technologies: ["Python", "JavaScript", "React"]
+experience_years: 3
+portfolio: "15 сайтов, 3 CRM, 2 веб-сервиса (ссылки — по запросу)"
+regions: []          # Москва и вся Россия: без ограничения по региону
+remote_ok: true
+employees: 8
+resources: "Команда 8 человек: 4 разработчика, дизайнер, тестировщик, менеджер проекта"
+customer_types: ["commercial", "gov"]
+nmck_min: 100000
+nmck_max: 1500000
+licenses: []         # лицензий нет
+min_days_to_deadline: 3
+requires_advance: false
+unacceptable_conditions: []
+constraints:
+  max_bid_security_percent: 30
+  max_contract_security_percent: 30
+score_threshold: 70

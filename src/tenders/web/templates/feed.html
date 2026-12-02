@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Подобрано для {{ profile.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Подобрано для вашей компании</h1>
+    <div class="muted small">{{ profile.name }} · {{ profile.niche or "специализация не указана" }} ·
+      {% if sources %}источники: {% for s in sources %}{{ PLATFORMS[s].name if s in PLATFORMS else s }}{{ ", " if not loop.last }}{% endfor %}
+      {% else %}площадки не выбраны — показаны все источники{% endif %}</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/profiles/{{ profile.id }}/platforms">Мои площадки</a>
+    <a class="btn" href="/profiles/{{ profile.id }}/edit">Профиль компании</a>
+  </div>
+</div>
+
+{% include "partials/rescore_status.html" %}
+
+<div class="stat-row">
+  <div class="stat-card"><b>{{ stats.total }}</b><span>найдено закупок{% if stats.no %} · {{ stats.no }} не подходят (скрыты){% endif %}</span></div>
+  <div class="stat-card fit"><b>{{ stats.fit }}</b><span>высокое соответствие</span></div>
+  <div class="stat-card check"><b>{{ stats.check }}</b><span>с потенциальными ограничениями</span></div>
+  <div class="stat-card"><b>{{ stats.updated_at.strftime("%d.%m.%Y %H:%M") if stats.updated_at else "—" }}</b><span>последнее обновление (UTC)</span></div>
+</div>
+
+<div class="layout">
+  <aside>{% include "partials/feed_filters.html" %}</aside>
+  <section>{% include "partials/feed_results.html" %}</section>
+</div>
+{% endblock %}

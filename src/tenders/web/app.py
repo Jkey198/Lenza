@@ -3,6 +3,7 @@
 Run: uvicorn tenders.web.app:create_app --factory
 """
 
+import logging
 from contextlib import asynccontextmanager
 from datetime import datetime
 
@@ -15,7 +16,7 @@ from tenders.db.base import init_db, make_engine, make_session_factory
 from tenders.notify.email import EmailSender, make_sender
 from tenders.notify.emails import send_email_digest, send_pending_emails
 from tenders.services import ensure_seeded, run_once
-from tenders.web import api, editor, notifications, pages
+from tenders.web import api, editor, notifications, pages, support
 from tenders.web.deps import STATIC_DIR
 
 
@@ -25,6 +26,7 @@ def create_app(
     email_sender: EmailSender | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    _setup_logging()
     email_sender = email_sender or make_sender(settings)
     if session_factory is None:
         engine = make_engine(settings.database_url)
@@ -81,5 +83,19 @@ def create_app(
     # editor first: /profiles/new must win over /profiles/{profile_id}
     app.include_router(editor.router)
     app.include_router(notifications.router)
+    app.include_router(support.router)
     app.include_router(pages.router)
     return app
+
+
+def _setup_logging() -> None:
+    """uvicorn configures only its own loggers; without this, pipeline reports and
+    console emails (EMAIL_BACKEND=console) never reach the terminal."""
+    logger = logging.getLogger("tenders")
+    if logger.handlers:
+        return
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+    logger.propagate = False

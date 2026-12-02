@@ -6,7 +6,7 @@
         <td style="padding:8px 8px 8px 0;vertical-align:top"><span style="background:{{ '#13804b' if item.score.score >= 85 else '#b26b00' }};color:#fff;border-radius:6px;padding:1px 8px">{{ item.score.score }}</span></td>
         <td style="padding:8px 0;border-bottom:1px solid #e3e6ec">
           <a href="{{ base_url }}/tenders/{{ item.tender.id }}?profile={{ profile.id }}">{{ item.tender.title }}</a><br>
-          <span style="color:#6b7385;font-size:13px">НМЦК {{ item.tender.nmck | money }} · подача до {{ item.tender.deadline_at.strftime("%d.%m") }}</span>
+          <span style="color:#6b7385;font-size:13px">НМЦК {{ item.tender.nmck | money }} · подача до {{ item.tender.deadline_at.strftime("%d.%m") if item.tender.deadline_at else "не указан" }}</span>
         </td>
       </tr>
     {% endfor %}

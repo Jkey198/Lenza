@@ -1,0 +1,19 @@
+{% set checked = item.id in done %}
+<li id="item-{{ item.id }}" class="plan-item {{ 'done' if checked }} {{ item.kind }}">
+  <label>
+    <input type="checkbox" name="done" value="true" {{ 'checked' if checked }}
+           hx-post="/tenders/{{ tender.id }}/support/items/{{ item.id }}?profile={{ profile.id }}"
+           hx-trigger="change" hx-target="#item-{{ item.id }}" hx-swap="outerHTML">
+    <span class="plan-title">{{ item.title }}
+      {% if not item.required %}<span class="tag">по желанию</span>{% endif %}
+      {% if item.kind == "manual" %}<span class="tag flag">ручная проверка</span>{% endif %}</span>
+  </label>
+  {% if item.hint %}<div class="plan-hint">{{ item.hint }}</div>{% endif %}
+  {% if item.quote %}
+    <blockquote>«{{ item.quote }}»</blockquote>
+    <div class="src">Источник: {{ item.source or "страница закупки" }}{% if item.url %} · <a href="{{ item.url }}" target="_blank" rel="noopener">открыть ↗</a>{% endif %}</div>
+  {% elif item.url %}
+    <div class="src"><a href="{{ item.url }}" target="_blank" rel="noopener">Открыть оригинал ↗</a></div>
+  {% endif %}
+</li>
+{% if oob_readiness %}{% include "partials/readiness.html" %}{% endif %}

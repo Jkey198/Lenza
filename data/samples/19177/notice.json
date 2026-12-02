@@ -1,0 +1,53 @@
+{
+  "synthetic": false,
+  "number": "19177",
+  "platform": "workspace",
+  "law": "commercial",
+  "category": "Разработка сайтов",
+  "title": "Перенос информационного портала с Joomla 3 на WordPress + техническое SEO",
+  "description": "Перенос спортивного сайта с Joomla 3 на WordPress с сохранением ссылочной массы и позиций, мобильная версия, техническое SEO.",
+  "customer": {
+    "name": "Частное лицо"
+  },
+  "region": {
+    "code": "77",
+    "name": "г. Москва"
+  },
+  "okpd2": [],
+  "nmck": 400000,
+  "price_min": null,
+  "price_text": "до 400 000 ₽",
+  "currency": "RUB",
+  "published_at": "2026-11-24T00:00:00",
+  "deadline_at": "2027-02-20T23:59:00",
+  "method": "Тендер на Workspace",
+  "url": "https://workspace.ru/tenders/perenos-informacionnogo-portala-s-joomla-3-na-wordpress-tehnicheskoe-seo-19177/",
+  "requirements": [
+    {
+      "text": "Нужно перенести старый 20-летний спортивный сайт с Joomla 3 на WordPress",
+      "source": "Страница тендера на Workspace"
+    },
+    {
+      "text": "Сохранить старые адреса страниц или настроить 301-редиректы.",
+      "source": "Страница тендера на Workspace",
+      "verbatim": false
+    },
+    {
+      "text": "Общие презентации не читаю",
+      "source": "Страница тендера на Workspace"
+    },
+    {
+      "text": "Бюджет — до 150 000 ₽.",
+      "source": "Страница тендера на Workspace"
+    }
+  ],
+  "warnings": [
+    "Бюджет противоречив: в поле «Бюджет» — до 400 000 ₽, в описании — до 150 000 ₽.",
+    "Заказчик просит 1–2 примера подобных проектов."
+  ],
+  "source_note": "Реальная закупка. Данные с публичной страницы (Workspace) на 01.12.2026. Цитаты извлечены автоматически: перед защитой сверить со страницей по ссылке.",
+  "documents": [],
+  "gaps": [
+    "budget_conflict"
+  ]
+}

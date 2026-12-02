@@ -1,15 +1,14 @@
 {% extends "base.html" %}
-{% set section = "all" %}
 {% block title %}Все закупки — Tenders{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
     <h1>Все закупки</h1>
-    <div class="muted small">Поиск по всем открытым закупкам без оценки. Нашли удачный набор фильтров — сохраните его как профиль,
-      и сервис начнёт оценивать закупки и присылать новые.</div>
+    <div class="muted small">Все открытые закупки из всех источников, без оценки соответствия.
+      Чтобы получить персональную подборку с объяснениями, создайте профиль компании.</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="{{ query_url('/profiles/new', query, page=none, sort=none, per_page=none) }}">Создать профиль из этих фильтров</a>
+    <a class="btn primary" href="{{ query_url('/profiles/new', query, page=none, sort=none, per_page=none, platforms=none, categories=none) }}">Создать профиль из этих фильтров</a>
   </div>
 </div>
 
